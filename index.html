@@ -126,19 +126,20 @@ main::-webkit-scrollbar{display:none}
   font:700 15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   text-align:left;
   letter-spacing:.2px;
+  transition:color .15s;
 }
 .big:disabled{opacity:.35}
 
-/* track (OFF) */
+/* track (OFF: rojo apagado) */
 .big::after{
   content:"";
   position:absolute;right:0;top:50%;
   width:52px;height:29px;
   margin-top:-14.5px;
   border-radius:15px;
-  background:var(--r);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
-  transition:background .18s;
+  background:#3a2020;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
+  transition:background .15s;
 }
 /* knob (OFF: izquierda) */
 .big::before{
@@ -149,14 +150,15 @@ main::-webkit-scrollbar{display:none}
   width:23px;height:23px;
   margin-top:-11.5px;
   border-radius:50%;
-  background:#fff;
+  background:#d8d8d8;
   box-shadow:0 1px 3px rgba(0,0,0,.45);
   z-index:1;
-  transition:right .18s;
+  transition:right .15s,background .15s;
 }
-/* ON: track verde, knob derecha */
+
+/* ON: track verde, knob a la derecha */
 .big.on::after{background:var(--a)}
-.big.on::before{right:3px}
+.big.on::before{right:3px;background:#fff}
 
 /* ---------- VIP RIBBON ---------- */
 .tab-content.vip::after{
@@ -237,6 +239,7 @@ const call=(cmd,a={},quiet=false)=>new Promise(ok=>{cb[++seq]=ok;webkit.messageH
 const say=s=>$('ft').textContent=s;
 const setSt=(id,s,c)=>{const e=$(id);if(e){e.innerHTML=s;e.className='status'+(c?' '+c:'')}};
 
+/* ---------- HEADER ---------- */
 $('mn').onclick=()=>call('min');
 $('cl').onclick=()=>call('close');
 let P;
@@ -251,26 +254,26 @@ document.querySelectorAll('.tab').forEach(b=>{
   };
 });
 
-/* ---------- SYNC: disabled + verde/rojo ---------- */
+/* ---------- ESTADO DE SWITCHES ---------- */
+function setOn(btn,on){ if(btn) btn.classList.toggle('on', !!on); }
+
 function upd(k){
   const s=st[k];
   const map={cam:['bCamSearch','bCamModify','bCamRestore'],h:['bHSearch','bHModify','bHRestore'],m:['bMSearch','bMModify','bMRestore']};
   const [sId,mId,rId]=map[k];
-  const S=$(sId),M=$(mId),R=$(rId);
-  const hasHits=s.hits>0;
-  const isMod=s.state==='modified';
-  const isOrig=s.state==='original';
+  const S=$(sId), M=$(mId), R=$(rId);
 
-  S.disabled=!!busy||!attached;
-  M.disabled=!!busy||!attached||!hasHits||isMod;
-  R.disabled=!!busy||!attached||!hasHits||isOrig;
+  S.disabled = !!busy || !attached;
+  M.disabled = !!busy || s.hits===0 || s.state==='modified';
+  R.disabled = !!busy || s.hits===0 || s.state==='original';
 
-  /* verde cuando está "activo" */
-  S.classList.toggle('on',hasHits);
-  M.classList.toggle('on',isMod);
-  R.classList.toggle('on',hasHits&&isOrig);
+  /* verde segun estado actual */
+  setOn(S, s.hits>0);                                  // Buscar: verde si encontro
+  setOn(M, s.state==='modified');                      // Modificar: verde si aplicado
+  setOn(R, s.state==='original' && s.hits>0);          // Restaurar: verde si esta original con hits
 }
 
+/* ---------- ATTACH ---------- */
 async function autoAttach(){
   const info=await call('info',{},true);
   $('tg').textContent=info.target||'sin target';
@@ -293,46 +296,70 @@ async function autoAttach(){
   }
 }
 
+/* ---------- BUSCAR ---------- */
 async function search(k){
   if(busy||!attached)return;
   busy=1;['cam','h','m'].forEach(upd);
   const stId={cam:'st-cam',h:'st-h',m:'st-m'}[k];
   setSt(stId,'Buscando…','warn');
-  st[k].hits=0;st[k].state='';
+
   let r;
   if(k==='cam') r=await call('camera_search',{},true);
   else r=await call('antena_search',{tipo:k},true);
-  if(r.err){setSt(stId,'✗ '+r.err,'err');busy=0;['cam','h','m'].forEach(upd);play(false);return;}
+
+  if(r.err){
+    setSt(stId,'✗ '+r.err,'err');
+    play(false);
+    busy=0;['cam','h','m'].forEach(upd);
+    return;
+  }
+
   st[k].hits=r.hits||0;
   st[k].state=r.state||'';
+
   if(st[k].hits>0){
     setSt(stId,'<b>'+st[k].hits+'</b> coincidencias · <b>'+(st[k].state==='original'?'original':'modificado')+'</b>','ok');
     say('Listo.');
+    play(true);
   } else {
     setSt(stId,'Sin coincidencias.','err');
+    play(false);
   }
   busy=0;['cam','h','m'].forEach(upd);
-  play(st[k].hits>0);   /* verde -> activo, sin coincidencias -> desactivado */
 }
 
+/* ---------- MODIFY / RESTORE ---------- */
 async function batch(k,cmd,label){
   if(busy||st[k].hits===0)return;
   busy=1;['cam','h','m'].forEach(upd);
   const stId={cam:'st-cam',h:'st-h',m:'st-m'}[k];
   setSt(stId,label+' '+st[k].hits+' direcciones…','warn');
+
   const a={};
   if(k!=='cam') a.tipo=k;
   const r=await call(cmd,a,true);
-  if(r.err){setSt(stId,'✗ '+r.err,'err');busy=0;['cam','h','m'].forEach(upd);play(false);return;}
+
+  if(r.err){
+    setSt(stId,'✗ '+r.err,'err');
+    play(false);
+    busy=0;['cam','h','m'].forEach(upd);
+    return;
+  }
+
   st[k].state=r.state||st[k].state;
-  setSt(stId,'<b>'+(r.ok||0)+'</b>/'+st[k].hits+' '+label.toLowerCase()+(r.fail?' · '+r.fail+' fallos':''),r.fail?'err':'ok');
+  const okCount = r.ok||0;
+  const failCount = r.fail||0;
+
+  setSt(stId,'<b>'+okCount+'</b>/'+st[k].hits+' '+label.toLowerCase()+(failCount?' · '+failCount+' fallos':''),failCount?'err':'ok');
   say(r.msg||'Listo.');
+
+  /* suena activo si se aplico (verde), off si fallo todo */
+  play(okCount>0 && failCount===0 ? true : (okCount>0 ? false : false));
+
   busy=0;['cam','h','m'].forEach(upd);
-  /* verde si el botón pulsado quedó activo */
-  const expect = cmd.includes('restore') ? 'original' : 'modified';
-  play(st[k].state===expect);
 }
 
+/* ---------- BOTONES ---------- */
 $('bCamSearch').onclick=()=>search('cam');
 $('bCamModify').onclick=()=>batch('cam','camera_modify','Modificando');
 $('bCamRestore').onclick=()=>batch('cam','camera_restore','Restaurando');
