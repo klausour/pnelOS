@@ -190,8 +190,8 @@ footer{
 
 <main>
   <div class="tab-content on" id="tab-camera">
-    <h2><span class="ic">📷</span> Cámara</h2>
-    <div class="status" id="st-cam">1. Toca <b>Buscar</b>.</div>
+    <h2><span class="ic">📷</span> Cámara Hack</h2>
+    <div class="status" id="st-cam"> • <b>Camara Hack</b>.</div>
     <button class="big search" id="bCamSearch" disabled>Buscar cámara</button>
     <button class="big modify" id="bCamModify" disabled>Modificar cámara</button>
     <button class="big restore" id="bCamRestore" disabled>Restaurar cámara</button>
@@ -199,18 +199,18 @@ footer{
 
   <div class="tab-content on vip" id="tab-h">
     <h2><span class="ic">📡</span> Antena Y</h2>
-    <div class="status" id="st-h">Toca <b>Antena Y</b>.</div>
+    <div class="status" id="st-h">• <b>Antena Y</b>.</div>
     <button class="big search" id="bHSearch" disabled>Antena Y</button>
   </div>
 
   <div class="tab-content on" id="tab-m">
     <h2><span class="ic">📡</span> Antena X</h2>
-    <div class="status" id="st-m">Toca <b>Antena X</b>.</div>
+    <div class="status" id="st-m">• <b>Antena X</b>.</div>
     <button class="big search" id="bMSearch" disabled>Antena X</button>
   </div>
 </main>
 
-<footer id="ft">Listo.</footer>
+<footer id="ft">Connectado</footer>
 </div>
 
 <script>
@@ -287,7 +287,7 @@ async function autoAttach(){
     const p=r.rows[0];
     await call('attach',{pid:p.pid},true);
     attached=true;$('tg').textContent=p.name+' · '+p.pid;
-    say('✓ Adjuntado a '+p.name);
+    say('✓ Connectado Free Fire '+p.name);
     updAll();
   } else {
     say('✗ Free Fire no encontrado');
@@ -312,8 +312,8 @@ async function searchCam(){
   if(st.cam.hits===0 || st.cam.state==='modified') st.cam.restored=false;
 
   if(st.cam.hits>0){
-    setSt('st-cam','<b>'+st.cam.hits+'</b> coincidencias · <b>'+(st.cam.state==='original'?'original':'modificado')+'</b>','ok');
-    say('Listo.');
+    setSt('st-cam','<b>'+st.cam.hits+'</b> √ · <b>'+(st.cam.state==='original'?'√':'√')+'</b>','ok');
+    say('Connectado');
     play(true);
   } else {
     setSt('st-cam','Error.','err');
@@ -340,7 +340,7 @@ async function batchCam(cmd,label,isRestore){
 
   const okCount=r.ok||0, failCount=r.fail||0;
   setSt('st-cam','<b>'+okCount+'</b>/'+st.cam.hits+' '+label.toLowerCase()+(failCount?' · '+failCount+' fallos':''),failCount?'err':'ok');
-  say(r.msg||'Listo.');
+  say(r.msg||'Connectado');
   if(okCount>0 && failCount===0) play(!isRestore);
   else play(false);
 
@@ -385,7 +385,7 @@ async function autoAntena(k){
   const okCount=rm.ok||0, failCount=rm.fail||0;
 
   setSt(stId,'<b>'+okCount+'</b>/'+st[k].hits+' ✓'+(failCount?' · '+failCount+' fallos':''),failCount?'err':'ok');
-  say(rm.msg||'Listo.');
+  say(rm.msg||'Connectado');
   if(okCount>0 && failCount===0) play(true);
   else play(false);
 
