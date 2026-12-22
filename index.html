@@ -2,377 +2,239 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
-<title>Menu FF</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Hack Panel</title>
 <style>
-*{padding:0;margin:0;font:bold 1em/1.5em Verdana,Geneva,sans-serif;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+*{margin:0;padding:0;box-sizing:border-box;font:bold 14px/1.4 Verdana,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{height:100%;overflow:hidden;background:transparent}
-
-.ayimgui{
-    position:fixed;
-    width:360px;
-    height:420px;
-    top:calc(50% - 210px);
-    left:calc(50% - 180px);
-    z-index:999;
-    border-radius:28px;
-    overflow:hidden;
-    user-select:none;
-    zoom:1.1;
-    background-color:#000;
-    background-image:url("https://files.catbox.moe/kxcckp.jpg");
-    background-size:cover;
-    background-position:center;
-    border:1px solid rgba(124,252,0);
-    box-shadow:0 0 15px rgba(124,252,0,0.4);
-    animation:borderGlow 2s infinite;
-}
-@keyframes borderGlow{
-    0%{box-shadow:0 0 8px rgba(124,252,0,0.3)}
-    50%{box-shadow:0 0 18px rgba(124,252,0,0.7)}
-    100%{box-shadow:0 0 8px rgba(124,252,0,0.3)}
-}
-
-.aytitle{
-    padding:8px 12px;
-    font-size:18px;
-    background-color:rgba(0,0,0,0.7);
-    border-bottom:1px solid rgba(124,252,0);
-    position:relative;
-    height:42px;
-    line-height:26px;
-}
-.title-age{
-    display:inline-block;
-    margin-left:6px;
-    color:#f0f0f0;
-    font-weight:bold;
-    text-shadow:0 0 5px rgba(0,0,0,0.9);
-}
-.titleClose{
-    position:absolute;
-    top:8px;
-    right:12px;
-    color:#F0F0F0;
-    font-size:20px;
-    cursor:pointer;
-    font-weight:normal;
-    width:26px;
-    height:26px;
-    line-height:22px;
-    text-align:center;
-    border-radius:6px;
-}
-.titleClose:active{background:rgba(255,255,255,0.15)}
-
-.aybody{
-    padding:12px 14px;
-    height:calc(100% - 42px);
-    overflow-y:auto;
-    background-color:rgba(0,0,0,0.55);
-    position:relative;
-}
-
-.color-Time{
-    font-size:12px;
-    color:#FFFF00;
-    text-align:center;
-    margin-bottom:8px;
-}
-
-.aytext{
-    width:100%;
-    padding:6px 0;
-    margin-bottom:10px;
-    text-align:center;
-    color:#7CFC00;
-    border:2px solid rgba(124,252,0);
-    border-radius:8px;
-    font-size:13px;
-}
-
-.status{
-    font-family:Menlo,monospace;
-    font-size:11px;
-    color:#8f9bb8;
-    text-align:center;
-    margin-bottom:8px;
-    min-height:14px;
-    font-weight:normal;
-}
-.status.ok{color:#4ade80}
-.status.err{color:#ff6b7a}
-
-.custom-switch{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    margin-bottom:10px;
-    padding-bottom:6px;
-}
-.color-Texteffect{
-    font-size:14px;
-    color:#FFFFFF;
-    margin-right:12px;
-    flex:1;
-}
-
-.custom-switch input[type="checkbox"]{display:none}
-
-.custom-switch input[type="checkbox"]+label{
-    position:relative;
-    display:inline-block;
-    width:40px;
-    height:24px;
-    border-radius:12px;
-    background-color:#ff0000;
-    cursor:pointer;
-    transition:background-color 0.3s;
-    flex-shrink:0;
-    -webkit-tap-highlight-color:transparent;
-}
-.custom-switch input[type="checkbox"]+label::before{
-    content:"";
-    position:absolute;
-    top:3px;
-    left:3px;
-    width:18px;
-    height:18px;
-    border-radius:50%;
-    background-color:#fff;
-    transition:all 0.3s;
-}
-.custom-switch input[type="checkbox"]:checked+label{background-color:#33ff00}
-.custom-switch input[type="checkbox"]:checked+label::before{
-    left:calc(100% - 3px);
-    transform:translateX(-100%);
-}
-
-.custom-switch.busy input[type="checkbox"]+label{
-    opacity:0.5;
-    pointer-events:none;
-}
-
-.vip{
-    background-color:gold;
-    color:black;
-    padding:3px 16px;
-    position:absolute;
-    bottom:25px;
-    right:0;
-    transform:rotate(-45deg) translate(15px,15px);
-    transform-origin:right bottom;
-    font-size:11px;
-    pointer-events:none;
-}
+#wrap{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:334px;
+max-height:92vh;display:flex;flex-direction:column;background:#000;color:#eee;
+border:1px solid #7CFC00;border-radius:22px;overflow:hidden;z-index:999;
+box-shadow:0 0 18px rgba(124,252,0,.18)}
+#wrap.min{height:40px}
+.hd{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#0a0a0a;
+border-bottom:1px solid #1d1d1d;touch-action:none}
+.hd div{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+.hd b{display:block;font-size:15px;color:#eee}
+.hd span{font:10px Menlo,monospace;color:#7CFC00;display:block;overflow:hidden;text-overflow:ellipsis}
+.hd button{font-size:16px;color:#eee;background:none;border:0;padding:0 4px}
+.hd button:active{color:#409EFF}
+.bd{position:relative;padding:12px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.clock{text-align:center;font-size:11px;color:#FF0}
+.credit{text-align:center;font-size:12px;color:#7CFC00;margin-bottom:2px}
+.sec{background:#070707;border:1px solid #1a1a1a;border-radius:14px;padding:10px 11px 6px}
+.sec h3{font-size:12px;color:#7CFC00;letter-spacing:.5px;margin-bottom:8px;
+border-bottom:1px solid #161616;padding-bottom:6px}
+.st{padding:8px;background:#0d0d0d;border:1px solid #1e1e1e;border-radius:9px;
+font:11px Menlo,monospace;color:#888;text-align:center;min-height:38px;
+display:flex;align-items:center;justify-content:center;line-height:1.35;margin-bottom:6px}
+.st.ok{color:#3f0;border-color:#2a4d00;background:#081000}
+.st.err{color:#ff6b7a;border-color:#4d1a1f;background:#120809}
+.st.warn{color:#409EFF;border-color:#1d3a4d;background:#060d12}
+.row{display:flex;align-items:center;justify-content:space-between;padding:7px 1px}
+.row span{color:#ccc;font-size:13px;flex:1;margin-right:12px}
+.row input{display:none}
+.row label{width:44px;height:26px;border-radius:13px;background:#f00;position:relative;
+flex:none;transition:background .18s,box-shadow .18s;cursor:pointer}
+.row label::before{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;
+border-radius:50%;background:#fff;transition:left .18s}
+.row input:checked+label{background:#3f0;box-shadow:0 0 10px rgba(51,255,0,.5)}
+.row input:checked+label::before{left:24px}
+.row input:disabled+label{opacity:.28;box-shadow:none}
+.ft{padding:5px 12px;font:10px Menlo,monospace;color:#7CFC00;border-top:1px solid #1d1d1d;
+white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:22px}
+.vip{position:absolute;bottom:12px;right:-26px;background:gold;color:#000;font-size:10px;
+padding:2px 30px;transform:rotate(-45deg)}
 </style>
 </head>
 <body>
 
-<div class="ayimgui">
-    <div class="aytitle">
-        <span class="title-age">亗 Klausour MOD 亗</span>
-        <span class="titleClose" onclick="closePanel()">✕</span>
+<div id="wrap">
+  <div class="hd" id="hd">
+    <div><b>亗 Hack Panel 亗</b><span id="tg">conectando…</span></div>
+    <button id="mn">–</button><button id="cl">✕</button>
+  </div>
+  <div class="bd">
+    <div class="clock" id="ck"></div>
+    <div class="credit">ミ★Youtube:Klausour★彡</div>
+
+    <div class="sec">
+      <h3>📷 CÁMARA</h3>
+      <div class="st" id="s-cam">Toca <b>Buscar</b>.</div>
     </div>
-
-    <div class="aybody">
-        <div class="color-Time"><div class="box">21/6/2024 🕰 6:00:00</div></div>
-        <div class="aytext">ミ★Youtube:Klausour★彡</div>
-        <div class="status" id="status">Iniciando…</div>
-
-        <div class="custom-switch" id="sw-cam">
-            <span class="color-Texteffect">📷 Cámara</span>
-            <input type="checkbox" id="s-cam">
-            <label for="s-cam"></label>
-        </div>
-
-        <div class="custom-switch" id="sw-h">
-            <span class="color-Texteffect">📡 Antena Hombre</span>
-            <input type="checkbox" id="s-h">
-            <label for="s-h"></label>
-        </div>
-
-        <div class="custom-switch" id="sw-m">
-            <span class="color-Texteffect">📡 Antena Mujer</span>
-            <input type="checkbox" id="s-m">
-            <label for="s-m"></label>
-        </div>
+    <div class="sec">
+      <h3>📡 ANTENA HOMBRE</h3>
+      <div class="st" id="s-h">Toca <b>Buscar</b>.</div>
     </div>
-
+    <div class="sec">
+      <h3>📡 ANTENA MUJER</h3>
+      <div class="st" id="s-m">Toca <b>Buscar</b>.</div>
+    </div>
     <div class="vip">VIP</div>
+  </div>
+  <div class="ft" id="ft">Listo.</div>
 </div>
 
 <script>
-// ============================================================
-//  Puente con MemPanel.mm
-// ============================================================
-let seq = 0;
-const cb = {};
-window.done = (i, r) => { if (cb[i]) cb[i](r); delete cb[i]; };
+const $=i=>document.getElementById(i);
+const BR=window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.mem;
+let seq=0,cb={},busy=0,attached=false,lastT='';
+const st={cam:{hits:0,state:''},h:{hits:0,state:''},m:{hits:0,state:''}};
+const prev={cam:{s:0,m:0,r:0},h:{s:0,m:0,r:0},m:{s:0,m:0,r:0}};
 
-function call(cmd, a) {
-    return new Promise(ok => {
-        if (typeof webkit === 'undefined' || !webkit.messageHandlers || !webkit.messageHandlers.mem) {
-            ok({ err: 'No bridge' });
-            return;
-        }
-        cb[++seq] = ok;
-        webkit.messageHandlers.mem.postMessage({ id: seq, cmd: cmd, a: a || {} });
-    });
+const snd={on:new Audio("https://files.catbox.moe/d4cxsv.mp3"),
+           off:new Audio("https://files.catbox.moe/mgr2ub.mp3")};
+snd.on.preload=snd.off.preload="auto";
+const play=o=>{const a=snd[o?"on":"off"];try{a.currentTime=0;a.play().catch(()=>{})}catch(e){}};
+
+window.done=(i,r)=>{cb[i]&&cb[i](r)};
+const say=s=>$('ft').textContent=s;
+const setSt=(id,h,c)=>{const e=$(id);if(e){e.innerHTML=h;e.className='st'+(c?' '+c:'')}};
+
+function call(cmd,a={},quiet=false){
+  if(!BR)return Promise.reject(new Error('sin bridge'));
+  return new Promise((ok,ko)=>{
+    const id=++seq;
+    const to=setTimeout(()=>{delete cb[id];ko(new Error('timeout '+cmd))},8000);
+    cb[id]=r=>{clearTimeout(to);delete cb[id];ok(r)};
+    try{BR.postMessage({id,cmd,a})}catch(e){clearTimeout(to);delete cb[id];ko(e)}
+  }).then(r=>{
+    if(!quiet){if(r.msg)say(r.msg);if(r.err)say('✗ '+r.err)}
+    return r;
+  });
 }
 
-// ============================================================
-//  Sonidos
-// ============================================================
-const soundOn  = new Audio('https://files.catbox.moe/d4cxsv.mp3');
-const soundOff = new Audio('https://files.catbox.moe/mgr2ub.mp3');
-soundOn.preload  = 'auto';
-soundOff.preload = 'auto';
-soundOn.volume   = 0.7;
-soundOff.volume  = 0.7;
-
-function playSound(isOn) {
-    try {
-        const a = isOn ? soundOn : soundOff;
-        a.currentTime = 0;
-        a.play().catch(() => {});
-    } catch (e) {}
+function tick(){
+  const d=new Date(),p=n=>n<10?'0'+n:n;
+  $('ck').textContent=p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+
+    ' 🕰 '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
 }
+tick();setInterval(tick,1000);
 
-// ============================================================
-//  Helpers
-// ============================================================
-const $ = id => document.getElementById(id);
-let busy = false;
+$('cl').onclick=()=>call('close');
+$('mn').onclick=()=>call('min');
 
-function setStatus(text, cls) {
-    const el = $('status');
-    el.textContent = text;
-    el.className = 'status' + (cls ? ' ' + cls : '');
-}
+let P=null,last=0;
+$('hd').onpointerdown=e=>{if(e.target.closest('button'))return;
+  P=[e.screenX,e.screenY];$('hd').setPointerCapture(e.pointerId)};
+$('hd').onpointermove=e=>{if(!P)return;const n=performance.now();if(n-last<16)return;last=n;
+  call('drag',{x:e.screenX-P[0],y:e.screenY-P[1]},true);P=[e.screenX,e.screenY]};
+$('hd').onpointerup=()=>P=null;
+$('hd').onpointercancel=()=>P=null;
 
-function setBusy(tipo, on) {
-    const wrap = $('sw-' + tipo);
-    if (wrap) wrap.classList.toggle('busy', !!on);
-    const input = $('s-' + tipo);
-    if (input) input.disabled = !!on;
-}
-
-// ============================================================
-//  Reloj
-// ============================================================
-function tick() {
-    const d = new Date();
-    const p = n => n < 10 ? '0' + n : '' + n;
-    const el = document.querySelector('.box');
-    if (el) {
-        el.innerHTML = p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() +
-            ' 🕰 ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
-    }
-}
-setInterval(tick, 1000);
-tick();
-
-// ============================================================
-//  Hacks
-// ============================================================
-const HACKS = {
-    cam: { label: 'Cámara',        search: 'camera_search', modify: 'camera_modify', restore: 'camera_restore', params: null },
-    h:   { label: 'Antena Hombre', search: 'antena_search', modify: 'antena_modify', restore: 'antena_restore', params: { tipo: 'h' } },
-    m:   { label: 'Antena Mujer',  search: 'antena_search', modify: 'antena_modify', restore: 'antena_restore', params: { tipo: 'm' } }
-};
-
-async function toggleHack(tipo, wantOn) {
-    if (busy) return;
-    const cfg = HACKS[tipo];
-    const input = $('s-' + tipo);
-    if (!cfg || !input) return;
-
-    busy = true;
-    setBusy(tipo, true);
-
-    try {
-        if (wantOn) {
-            setStatus('Buscando ' + cfg.label + '…');
-            let r = await call(cfg.search, cfg.params || {});
-            if (r.err || !r.hits) {
-                input.checked = false;
-                setStatus('✗ ' + (r.err || 'no encontrada'), 'err');
-                playSound(false);
-                return;
-            }
-            setStatus('Aplicando (' + r.hits + ' hits)…');
-            r = await call(cfg.modify, cfg.params || {});
-            if (r.err) {
-                input.checked = false;
-                setStatus('✗ ' + r.err, 'err');
-                playSound(false);
-                return;
-            }
-            setStatus('✓ ' + cfg.label + ' activada', 'ok');
-            playSound(true);
-        } else {
-            setStatus('Restaurando ' + cfg.label + '…');
-            const r = await call(cfg.restore, cfg.params || {});
-            if (r.err) {
-                setStatus('✗ ' + r.err, 'err');
-                playSound(false);
-                return;
-            }
-            setStatus('✓ ' + cfg.label + ' restaurada', 'ok');
-            playSound(false);
-        }
-    } catch (e) {
-        setStatus('✗ error', 'err');
-        if (input.checked !== wantOn) input.checked = !wantOn;
-    } finally {
-        busy = false;
-        setBusy(tipo, false);
-    }
-}
-
-['cam', 'h', 'm'].forEach(tipo => {
-    const input = $('s-' + tipo);
-    if (!input) return;
-    input.addEventListener('change', () => {
-        toggleHack(tipo, input.checked);
-    });
+['cam','h','m'].forEach(k=>{
+  const sec=document.querySelectorAll('.sec')[['cam','h','m'].indexOf(k)];
+  [['s','Buscar'],['m','Modificar'],['r','Restaurar']].forEach(([key,txt])=>{
+    const row=document.createElement('div');row.className='row';
+    const sp=document.createElement('span');sp.textContent=txt;
+    const inp=document.createElement('input');inp.type='checkbox';inp.id='sw-'+k+'-'+key;
+    const lb=document.createElement('label');lb.htmlFor=inp.id;
+    inp.onchange=()=>act(k,key,inp.checked);
+    row.append(sp,inp,lb);sec.appendChild(row);
+  });
 });
 
-// ============================================================
-//  Cerrar
-// ============================================================
-function closePanel() {
-    call('close');
+function sync(k){
+  const s=st[k],p=prev[k];
+  const S=$('sw-'+k+'-s'),M=$('sw-'+k+'-m'),R=$('sw-'+k+'-r');
+  const vs=s.hits>0?1:0, vm=s.state==='modified'?1:0, vr=s.state==='original'?1:0;
+
+  if(vs&&!p.s)play(true); if(!vs&&p.s)play(false);
+  if(vm&&!p.m)play(true); if(!vm&&p.m)play(false);
+  if(vr&&!p.r)play(true); if(!vr&&p.r)play(false);
+  p.s=vs;p.m=vm;p.r=vr;
+
+  S.checked=vs; S.disabled=!!busy||!attached;
+  M.checked=vm; M.disabled=!!busy||s.hits===0;
+  R.checked=vr; R.disabled=!!busy||s.hits===0;
+}
+const syncAll=()=>['cam','h','m'].forEach(sync);
+
+function act(k,key,on){
+  if(busy||!attached)return;
+  if(key==='s'){ on?search(k):clear(k); return }
+  if(key==='m'){ on?modify(k):restore(k); return }
+  if(key==='r'){ on?restore(k):modify(k) }
 }
 
-// ============================================================
-//  Password
-// ============================================================
-function askPassword() {
-    return new Promise(resolve => {
-        let s = '';
-        while (s !== 'poonghax') {
-            s = prompt('Nhập Key');
-            if (s === null || s === '') { resolve(false); return; }
-        }
-        resolve(true);
-    });
+function clear(k){
+  st[k].hits=0;st[k].state='';
+  setSt('s-'+k,'Toca <b>Buscar</b>.','');
+  say('Limpio.');syncAll();
 }
 
-// ============================================================
-//  Boot
-// ============================================================
-(async function boot() {
-    const ok = await askPassword();
-    if (!ok) {
-        setStatus('Acceso denegado', 'err');
-        setTimeout(closePanel, 600);
-        return;
-    }
-    setStatus('Listo.');
-})();
+async function search(k){
+  if(busy||!attached)return;
+  busy=1;syncAll();
+  const sid='s-'+k;setSt(sid,'Buscando…','warn');
+  st[k].hits=0;st[k].state='';
+  let r;
+  try{r=await call(k==='cam'?'camera_search':'antena_search',k==='cam'?{}:{tipo:k},true)}
+  catch(e){setSt(sid,'✗ '+e.message,'err');busy=0;syncAll();return}
+  if(r.err){setSt(sid,'✗ '+r.err,'err');busy=0;syncAll();return}
+  st[k].hits=r.hits||0;st[k].state=r.state||'';
+  if(st[k].hits>0){
+    setSt(sid,'<b>'+st[k].hits+'</b> coincidencias · <b>'+
+      (st[k].state==='original'?'original':'modificado')+'</b>','ok');
+    say('Listo.');
+  }else setSt(sid,'Sin coincidencias.','err');
+  busy=0;syncAll();
+}
+
+async function run(k,cmd,label){
+  if(busy||st[k].hits===0)return;
+  busy=1;syncAll();
+  const sid='s-'+k;setSt(sid,label+' '+st[k].hits+' direcciones…','warn');
+  let r;
+  try{r=await call(cmd,k==='cam'?{}:{tipo:k},true)}
+  catch(e){setSt(sid,'✗ '+e.message,'err');busy=0;syncAll();return}
+  if(r.err){setSt(sid,'✗ '+r.err,'err');busy=0;syncAll();return}
+  st[k].state=r.state||st[k].state;
+  setSt(sid,'<b>'+(r.ok||0)+'</b>/'+st[k].hits+' · '+label+
+    (r.fail?' · '+r.fail+' fallos':''),r.fail?'err':'ok');
+  say(r.msg||'Listo.');busy=0;syncAll();
+}
+
+const modify=k=>run(k,k==='cam'?'camera_modify':'antena_modify','Modificadas');
+const restore=k=>run(k,k==='cam'?'camera_restore':'antena_restore','Restauradas');
+
+async function autoAttach(){
+  if(!BR){say('✗ sin bridge nativo');return}
+  let info;
+  try{info=await call('info',{},true)}catch(e){say('✗ '+e.message);return}
+  const t=info.target||'sin target';
+  $('tg').textContent=t;
+  if(/freefire|free fire|freefireth|freefiremax/.test(t.toLowerCase())){
+    let r;try{r=await call('attach',{pid:0},true)}catch(e){say('✗ '+e.message);return}
+    if(r.err){say('✗ attach: '+r.err);return}
+    attached=true;say('✓ Modo interno');syncAll();return;
+  }
+  let p;try{p=await call('procs',{f:'free'},true)}catch(e){say('✗ '+e.message);return}
+  if(p.rows&&p.rows.length===1){
+    const x=p.rows[0];let r;
+    try{r=await call('attach',{pid:x.pid},true)}catch(e){say('✗ '+e.message);return}
+    if(r.err){say('✗ attach: '+r.err);return}
+    attached=true;$('tg').textContent=x.name+' · '+x.pid;
+    say('✓ Adjuntado a '+x.name);syncAll();
+  }else say('✗ Free Fire no encontrado');
+}
+
+if(typeof setWindowRect==='function')setWindowRect("calc(50% - 167px)","calc(50% - 270px)",334,540);
+if(typeof setButtonAction==='function')setButtonAction(()=>{
+  const w=$('wrap');
+  if(w.style.display==='none'){w.style.display='flex';if(typeof setWindowTouch==='function')setWindowTouch(true)}
+  else{w.style.display='none';if(typeof setWindowTouch==='function')setWindowTouch(false)}
+});
+
+autoAttach();
+setInterval(async()=>{
+  if(busy||!BR)return;
+  let info;
+  try{info=await call('info',{},true)}catch(e){attached=false;syncAll();return}
+  const t=info.target||'sin target';
+  $('tg').textContent=t;
+  if(t!==lastT){lastT=t;attached=false;syncAll();if(t!=='sin target')autoAttach()}
+},3000);
 </script>
-
 </body>
 </html>
