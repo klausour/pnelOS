@@ -1,153 +1,375 @@
-<!doctype html><html lang="es"><head>
+<!DOCTYPE html>
+<html lang="es">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<link rel="stylesheet" href="https://unpkg.com/element-ui@2.15.7/lib/theme-chalk/index.css">
+<link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/vue@2.6/dist/vue.min.js"></script>
+<script src="https://unpkg.com/element-ui@2.15.7/lib/index.js"></script>
 <style>
-:root{--bg:#131a2a;--p:#1c2539;--l:#2e3a55;--t:#e8ecf4;--d:#8f9bb8;--a:#5ad1e6;--g:#4ade80;--r:#ff6b7a}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden}
-body{background:var(--bg);color:var(--t);font:14px -apple-system,sans-serif;display:flex;flex-direction:column}
-header{display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--p);touch-action:none}
-header div{flex:1;min-width:0;font:11px Menlo,monospace;color:var(--d);overflow:hidden;white-space:nowrap}
-header b{display:block;font:600 15px -apple-system;color:var(--t)}
-header button{font:inherit;color:var(--t);background:var(--l);border:0;border-radius:7px;padding:6px 10px;font-weight:600}
-main{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
-.big{font:700 15px -apple-system;color:var(--bg);border:0;border-radius:12px;padding:20px 12px;min-height:64px;letter-spacing:0.3px}
-.big.search{background:var(--a)}
-.big.modify{background:var(--g)}
-.big.restore{background:var(--r);color:#fff}
-.big:disabled{opacity:0.35}
-.status{padding:12px;background:var(--p);border-radius:8px;font:12px Menlo,monospace;color:var(--d);text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;line-height:1.4}
-.status.ok{color:var(--g)}
-.status.err{color:var(--r)}
-.status.warn{color:var(--a)}
-footer{padding:4px 10px;font:11px Menlo;color:var(--a);min-height:22px;border-top:1px solid var(--l);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#picker button{font:600 14px -apple-system;padding:14px;border:0;border-radius:10px;color:var(--t);background:var(--p);text-align:left}
-#picker button:active{background:var(--l)}
-</style></head><body>
-<header id="hd"><div><b>Camera Hack</b><span id="tg">conectando…</span></div><button id="mn">–</button><button id="cl">✕</button></header>
-<main>
-  <div class="status" id="st">Iniciando…</div>
-  <button class="big search" id="bSearch" disabled>1 · Buscar patrón</button>
-  <button class="big modify" id="bModify" disabled>2 · Modificar cámara</button>
-  <button class="big restore" id="bRestore" disabled>3 · Restaurar cámara</button>
-</main>
-<footer id="ft">Listo.</footer>
+*{padding:0;margin:0;font:bold 1em/1.5em Verdana,Geneva,sans-serif;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:transparent}
+#app{width:100%;height:100%}
+
+.ayimgui{
+    position:fixed;
+    width:360px;
+    height:420px;
+    top:calc(50% - 210px);
+    left:calc(50% - 180px);
+    z-index:999;
+    background-color:#000;
+    background-image:url("https://i.imgur.com/8ci8tqC.gif");
+    background-size:155%;
+    border-radius:28px;
+    overflow:hidden;
+    user-select:none;
+    zoom:1.1;
+    border:2px solid rgba(124,252,0);
+    box-shadow:0 0 15px rgba(124,252,0,0.5);
+    animation:borderGlow 2s infinite;
+}
+@keyframes borderGlow{
+    0%{border-color:rgba(124,252,0,0.5)}
+    50%{border-color:rgba(124,252,0,1)}
+    100%{border-color:rgba(124,252,0,0.5)}
+}
+.ayimgui .aytitle{
+    padding:8px;
+    font-size:20px;
+    background-size:154%;
+    background-image:url("https://i.imgur.com/8ci8tqC.gif");
+    border:1px solid rgba(124,252,0);
+    position:relative;
+}
+.title-age{
+    display:inline-block;
+    margin-left:15px;
+    font-weight:bold;
+    animation:titleRainbow 2s linear infinite;
+    text-shadow:0 0 5px rgba(0,0,0,0.7);
+    position:relative;
+    z-index:2;
+}
+@keyframes titleRainbow{
+    0%{color:#ff0000}14%{color:#ff8800}28%{color:#ffff00}42%{color:#00ff00}
+    57%{color:#00ffff}71%{color:#0000ff}85%{color:#ff00ff}100%{color:#ff0000}
+}
+.ayimgui .aytitle .titleClose{
+    position:absolute;
+    top:8px;right:10px;
+    color:#F0F0F0;
+    font-size:20px;
+    cursor:pointer;
+    z-index:3;
+}
+.ayimgui .aytitle .titleClose:hover{color:#409EFF}
+
+.ayimgui .aybody{
+    padding:15px;
+    height:calc(100% - 21px - 15px - 15px);
+    overflow:auto;
+    font-size:15px;
+    position:relative;
+}
+.color-Time{font-size:13px;color:#FFFF00;margin-bottom:8px;text-align:center}
+.aytext{
+    width:100%;
+    margin-bottom:10px;
+    border:3px solid rgba(124,252,0);
+    border-radius:8px;
+    overflow:hidden;
+    position:relative;
+}
+.aytext p{
+    font-family:'Arial',sans-serif;
+    font-weight:bold;
+    font-style:italic;
+    font-size:15px;
+    padding:10px;
+    text-align:center;
+    animation:moveText 8s linear infinite,rainbowText 2s linear infinite;
+    white-space:nowrap;
+    text-shadow:2px 2px 4px rgba(0,0,0,0.5);
+}
+@keyframes moveText{
+    0%{transform:translate(-100%,0)}
+    50%{transform:translate(100%,0)}
+    100%{transform:translate(-100%,0)}
+}
+@keyframes rainbowText{
+    0%{color:#ff0000}15%{color:#ff8800}30%{color:#ffff00}
+    45%{color:#00ff00}60%{color:#00ffff}75%{color:#0000ff}
+    90%{color:#ff00ff}100%{color:#ff0000}
+}
+
+.custom-switch{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:10px;
+    padding-bottom:8px;
+}
+.color-Texteffect{
+    font-size:15px;
+    font-weight:bold;
+    margin-right:20px;
+    animation:textGlow 2s infinite;
+    text-shadow:0 0 5px rgba(255,255,255,0.5);
+    flex:1;
+}
+@keyframes textGlow{
+    0%{color:#ffffff;text-shadow:0 0 5px rgba(255,255,255,0.2)}
+    50%{color:#7CFC00;text-shadow:0 0 10px rgba(124,252,0,0.5)}
+    100%{color:#ffffff;text-shadow:0 0 5px rgba(255,255,255,0.2)}
+}
+.custom-switch input[type="checkbox"]{display:none}
+.custom-switch input[type="checkbox"]+label{
+    position:relative;
+    display:inline-block;
+    width:40px;height:24px;
+    border-radius:12px;
+    background:#ff0000;
+    cursor:pointer;
+    transition:all 0.4s ease;
+    overflow:hidden;
+    flex-shrink:0;
+}
+.custom-switch input[type="checkbox"]+label::before{
+    content:"";
+    position:absolute;
+    top:2px;left:2px;
+    width:20px;height:20px;
+    border-radius:50%;
+    background:#fff;
+    transition:all 0.4s ease;
+    box-shadow:0 0 5px rgba(0,0,0,0.3);
+}
+.custom-switch input[type="checkbox"]:checked+label{
+    background:#33ff00;
+    box-shadow:0 0 10px rgba(51,255,0,0.5);
+}
+.custom-switch input[type="checkbox"]:checked+label::before{
+    left:calc(100% - 3px);
+    transform:translateX(-100%);
+}
+.custom-switch.disabled label{opacity:0.4;pointer-events:none}
+
+.vip{
+    background:linear-gradient(45deg,#ffd700,#ffa500);
+    color:black;
+    padding:3px 16px;
+    position:absolute;
+    bottom:25px;
+    right:0;
+    transform:rotate(-45deg) translate(15px,15px);
+    transform-origin:right bottom;
+    box-shadow:0 0 10px rgba(255,215,0,0.5);
+    animation:vipGlow 2s infinite;
+    font-size:11px;
+}
+@keyframes vipGlow{
+    0%{filter:brightness(1)}
+    50%{filter:brightness(1.2)}
+    100%{filter:brightness(1)}
+}
+
+.status-line{
+    font-family:Menlo,monospace;
+    font-size:10px;
+    color:#8f9bb8;
+    text-align:center;
+    margin-bottom:8px;
+    min-height:14px;
+}
+.status-line.err{color:#ff6b7a}
+.status-line.ok{color:#4ade80}
+
+.busy-overlay{
+    position:absolute;
+    inset:0;
+    background:rgba(0,0,0,0.6);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:10;
+    font-family:Menlo,monospace;
+    font-size:12px;
+    color:#5ad1e6;
+}
+.busy-overlay.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div id="app">
+    <div class="ayimgui" ref="menuMain">
+        <div class="aytitle">
+            <span class="title-age">亗 K̳l̳a̳u̳s̳o̳u̳r̳ M̳O̳D̳ 亗</span>
+            <i class="titleClose el-icon-close" @click="closePanel"></i>
+        </div>
+
+        <div class="aybody">
+            <div class="busy-overlay" v-if="busy">{{ busyMsg }}</div>
+
+            <div class="color-Time">
+                <em>{{ now }}</em>
+            </div>
+
+            <div class="aytext">
+                <p>ミ★ ʏᴏᴜᴛᴜʙᴇ: ᴋʟᴀᴜꜱᴏᴜʀ ★彡</p>
+            </div>
+
+            <div class="status-line" :class="statusClass">{{ status }}</div>
+
+            <div class="custom-switch" :class="{disabled: busy}">
+                <span class="color-Texteffect">📷 Cámara</span>
+                <input type="checkbox" id="sCam" v-model="sw.camera" @change="toggleHack('camera')">
+                <label for="sCam"></label>
+            </div>
+
+            <div class="custom-switch" :class="{disabled: busy}">
+                <span class="color-Texteffect">📡 Antena Hombre</span>
+                <input type="checkbox" id="sH" v-model="sw.h" @change="toggleHack('h')">
+                <label for="sH"></label>
+            </div>
+
+            <div class="custom-switch" :class="{disabled: busy}">
+                <span class="color-Texteffect">📡 Antena Mujer</span>
+                <input type="checkbox" id="sM" v-model="sw.m" @change="toggleHack('m')">
+                <label for="sM"></label>
+            </div>
+
+            <div class="vip">VIP</div>
+        </div>
+    </div>
+</div>
+
 <script>
-const $=i=>document.getElementById(i);
+// ============================================================
+//  Puente con MemPanel.mm
+// ============================================================
+let seq = 0, cb = {};
+window.done = (i, r) => { cb[i] && cb[i](r); delete cb[i]; };
 
-let seq=0, cb={}, state='', busy=0, attached=false, hitsCount=0;
+function call(cmd, a = {}) {
+    return new Promise(ok => {
+        cb[++seq] = ok;
+        webkit.messageHandlers.mem.postMessage({id: seq, cmd, a});
+    });
+}
 
-window.done=(i,r)=>{cb[i]&&cb[i](r);delete cb[i]};
-const call=(cmd,a={},quiet=false)=>new Promise(ok=>{cb[++seq]=ok;webkit.messageHandlers.mem.postMessage({id:seq,cmd,a})}).then(r=>{
-  if(!quiet){
-    if(r.msg)say(r.msg);
-    if(r.err)say('✗ '+r.err);
-  }
-  return r;
+// ============================================================
+//  Sonidos
+// ============================================================
+const SOUND_ON  = 'https://files.catbox.moe/d4cxsv.mp3';
+const SOUND_OFF = 'https://files.catbox.moe/mgr2ub.mp3';
+function playSound(isOn) {
+    try {
+        const audio = new Audio(isOn ? SOUND_ON : SOUND_OFF);
+        audio.volume = 0.7;
+        audio.play().catch(() => {});
+    } catch (e) {}
+}
+
+// ============================================================
+//  Vue app
+// ============================================================
+new Vue({
+    el: '#app',
+    data() {
+        return {
+            sw: { camera: false, h: false, m: false },
+            now: '',
+            busy: false,
+            busyMsg: '',
+            status: 'Listo.',
+            statusClass: ''
+        };
+    },
+    mounted() {
+        this.tick();
+        setInterval(() => this.tick(), 1000);
+        this.loopy();
+    },
+    methods: {
+        tick() {
+            const d = new Date();
+            const p = n => (n < 10 ? '0' + n : '' + n);
+            this.now = `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}  🕰 ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+        },
+        say(s, cls='') {
+            this.status = s;
+            this.statusClass = cls;
+        },
+        async loopy() {
+            let sWord = "";
+            while (sWord !== "poonghax") {
+                sWord = prompt("Nhập Key");
+                if (sWord === null) { sWord = ""; break; }
+            }
+            if (sWord !== "poonghax") {
+                this.say("Acceso denegado", "err");
+                await call('close');
+            } else {
+                this.say("Bienvenido ✦", "ok");
+            }
+        },
+        closePanel() {
+            call('close');
+        },
+        async toggleHack(tipo) {
+            if (this.busy) return;
+            const on = this.sw[tipo];
+            const labels = { camera: 'Cámara', h: 'Antena Hombre', m: 'Antena Mujer' };
+            const searchCmd = tipo === 'camera' ? 'camera_search' : 'antena_search';
+            const modCmd    = tipo === 'camera' ? 'camera_modify' : 'antena_modify';
+            const resCmd    = tipo === 'camera' ? 'camera_restore' : 'antena_restore';
+            const params    = tipo === 'camera' ? {} : { tipo };
+
+            this.busy = true;
+
+            if (on) {
+                // ON: buscar → modificar
+                this.busyMsg = `Buscando ${labels[tipo]}…`;
+                let r = await call(searchCmd, params);
+                if (r.err || !r.hits) {
+                    this.busy = false;
+                    this.sw[tipo] = false;
+                    this.say(`✗ ${labels[tipo]} no encontrada`, 'err');
+                    playSound(false);
+                    return;
+                }
+                this.busyMsg = `Aplicando (${r.hits} hits)…`;
+                r = await call(modCmd, params);
+                this.busy = false;
+                if (r.err) {
+                    this.sw[tipo] = false;
+                    this.say(`✗ ${r.err}`, 'err');
+                    playSound(false);
+                    return;
+                }
+                this.say(`✓ ${labels[tipo]} activada · ${r.ok}/${r.hits||r.ok}`, 'ok');
+                playSound(true);
+            } else {
+                // OFF: restaurar
+                this.busyMsg = `Restaurando ${labels[tipo]}…`;
+                let r = await call(resCmd, params);
+                this.busy = false;
+                if (r.err) {
+                    this.say(`✗ ${r.err}`, 'err');
+                    playSound(false);
+                    return;
+                }
+                this.say(`✓ ${labels[tipo]} restaurada`, 'ok');
+                playSound(false);
+            }
+        }
+    }
 });
-const say=s=>$('ft').textContent=s;
-const setStatus=(s,c)=>{$('st').innerHTML=s;$('st').className='status'+(c?' '+c:'')};
+</script>
 
-$('mn').onclick=()=>call('min');
-$('cl').onclick=()=>call('close');
-let P;
-$('hd').onpointerdown=e=>{if(!e.target.closest('button')){P=[e.screenX,e.screenY];$('hd').setPointerCapture(e.pointerId)}};
-$('hd').onpointermove=e=>{if(P){call('drag',{x:e.screenX-P[0],y:e.screenY-P[1]},true);P=[e.screenX,e.screenY]}};
-$('hd').onpointerup=()=>P=null;
-
-function update(){
-  $('bSearch').disabled=!!busy||!attached;
-  $('bModify').disabled=!!busy||hitsCount===0||state==='modified';
-  $('bRestore').disabled=!!busy||hitsCount===0||state==='original';
-}
-
-async function autoAttach(){
-  const info = await call('info',{},true);
-  $('tg').textContent = info.target || 'sin target';
-  const t = (info.target||'').toLowerCase();
-  if(t.includes('freefire')||t.includes('free fire')||t.includes('freefireth')||t.includes('freefiremax')){
-    await call('attach',{pid:0},true);
-    attached=true;
-    say('✓ Dentro de Free Fire — modo interno');
-    setStatus('Modo interno. Toca <b>Buscar</b>.','ok');
-    update();
-    return;
-  }
-  say('Buscando Free Fire…');
-  const r = await call('procs',{f:'free'},true);
-  if(r.rows && r.rows.length===1){
-    const p=r.rows[0];
-    await call('attach',{pid:p.pid},true);
-    attached=true;
-    $('tg').textContent=p.name+' · '+p.pid;
-    say('✓ Adjuntado a '+p.name);
-    setStatus('Adjuntado a <b>'+p.name+'</b>. Toca <b>Buscar</b>.','ok');
-    update();
-  } else if(r.rows && r.rows.length>1){
-    say('Varios procesos — elegí uno');
-    showPicker(r.rows);
-  } else {
-    say('✗ Free Fire no encontrado');
-    setStatus('Free Fire no está corriendo. Abrí el juego y volvé a abrir el panel.','err');
-  }
-}
-
-function showPicker(rows){
-  document.getElementById('picker')?.remove();
-  const div=document.createElement('div');
-  div.id='picker';
-  div.style.cssText='position:fixed;inset:0;background:#000c;padding:24px;z-index:100;overflow:auto;display:flex;flex-direction:column;gap:8px';
-  div.innerHTML='<div style="font:12px Menlo;color:#8f9bb8;margin-bottom:8px">Elegí el proceso:</div>'+
-    rows.map(p=>`<button onclick="pickProc(${p.pid},'${p.name.replace(/'/g,'\\\'')}')">${p.name} · PID ${p.pid}${p.cur?' (actual)':''}</button>`).join('');
-  document.body.appendChild(div);
-}
-window.pickProc=async(pid,name)=>{
-  document.getElementById('picker')?.remove();
-  await call('attach',{pid},true);
-  attached=true;
-  $('tg').textContent=name+' · '+pid;
-  say('✓ Adjuntado a '+name);
-  hitsCount=0; state=''; update();
-};
-
-async function search(){
-  if(busy||!attached)return;
-  busy=1; update();
-  setStatus('Buscando patrón…','warn');
-  const r=await call('camera_search',{},true);
-  if(r.err){ setStatus('✗ '+r.err,'err'); busy=0; update(); return; }
-  hitsCount = r.hits||0;
-  state = r.state||'';
-  if(hitsCount>0){
-    setStatus('<b>'+hitsCount+'</b> coincidencias · estado: <b>'+(state==='original'?'original':'modificado')+'</b>','ok');
-    say('Listo. Ahora podés '+(state==='original'?'modificar':'restaurar')+'.');
-  } else {
-    setStatus('Sin coincidencias. Verificá que estés en una partida.','err');
-  }
-  busy=0; update();
-}
-
-async function batch(cmd,label){
-  if(busy||hitsCount===0)return;
-  busy=1; update();
-  setStatus(label+' '+hitsCount+' direcciones…','warn');
-  const r=await call(cmd,{},true);
-  if(r.err){ setStatus('✗ '+r.err,'err'); busy=0; update(); return; }
-  state = r.state||state;
-  setStatus('<b>'+(r.ok||0)+'</b>/'+hitsCount+' '+label.toLowerCase()+(r.fail?' · '+r.fail+' fallos':''), r.fail?'err':'ok');
-  say(r.msg||'Listo.');
-  busy=0; update();
-}
-
-$('bSearch').onclick=search;
-$('bModify').onclick=()=>batch('camera_modify','Modificando');
-$('bRestore').onclick=()=>batch('camera_restore','Restaurando');
-
-setInterval(async()=>{
-  if(busy||!attached)return;
-  const info=await call('info',{},true);
-  $('tg').textContent=info.target||'sin target';
-},3000);
-
-autoAttach();
-</script></body></html>
+</body>
+</html>
