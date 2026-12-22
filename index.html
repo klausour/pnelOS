@@ -130,7 +130,7 @@ main::-webkit-scrollbar{display:none}
 }
 .big:disabled{opacity:.35}
 
-/* track (OFF: rojo apagado) */
+/* track OFF */
 .big::after{
   content:"";
   position:absolute;right:0;top:50%;
@@ -141,7 +141,7 @@ main::-webkit-scrollbar{display:none}
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
   transition:background .15s;
 }
-/* knob (OFF: izquierda) */
+/* knob OFF */
 .big::before{
   content:"";
   position:absolute;
@@ -156,7 +156,7 @@ main::-webkit-scrollbar{display:none}
   transition:right .15s,background .15s;
 }
 
-/* ON: track verde, knob a la derecha */
+/* ON */
 .big.on::after{background:var(--a)}
 .big.on::before{right:3px;background:#fff}
 
@@ -220,7 +220,11 @@ footer{
 <script>
 const $=i=>document.getElementById(i);
 let seq=0,cb={},busy=0,attached=false;
-const st={cam:{hits:0,state:''},h:{hits:0,state:''},m:{hits:0,state:''}};
+const st={
+  cam:{hits:0,state:'',restored:false},
+  h:{hits:0,state:'',restored:false},
+  m:{hits:0,state:'',restored:false}
+};
 
 /* ---------- SONIDOS ---------- */
 const snd={
@@ -254,7 +258,7 @@ document.querySelectorAll('.tab').forEach(b=>{
   };
 });
 
-/* ---------- ESTADO DE SWITCHES ---------- */
+/* ---------- SWITCHES ---------- */
 function setOn(btn,on){ if(btn) btn.classList.toggle('on', !!on); }
 
 function upd(k){
@@ -267,10 +271,13 @@ function upd(k){
   M.disabled = !!busy || s.hits===0 || s.state==='modified';
   R.disabled = !!busy || s.hits===0 || s.state==='original';
 
-  /* verde segun estado actual */
-  setOn(S, s.hits>0);                                  // Buscar: verde si encontro
-  setOn(M, s.state==='modified');                      // Modificar: verde si aplicado
-  setOn(R, s.state==='original' && s.hits>0);          // Restaurar: verde si esta original con hits
+  /* Solo UNO verde por sección según el último estado real */
+  const isOriginal = (s.state==='original' || s.state==='');
+  const isModified = (s.state==='modified');
+
+  setOn(S, s.hits>0 && isOriginal && !s.restored);  // Buscar: verde tras buscar y sin restaurar
+  setOn(M, isModified);                             // Modificar: verde si está modificado
+  setOn(R, s.restored);                             // Restaurar: verde solo si se restauró
 }
 
 /* ---------- ATTACH ---------- */
@@ -316,6 +323,7 @@ async function search(k){
 
   st[k].hits=r.hits||0;
   st[k].state=r.state||'';
+  st[k].restored=false;
 
   if(st[k].hits>0){
     setSt(stId,'<b>'+st[k].hits+'</b> coincidencias · <b>'+(st[k].state==='original'?'original':'modificado')+'</b>','ok');
@@ -329,7 +337,7 @@ async function search(k){
 }
 
 /* ---------- MODIFY / RESTORE ---------- */
-async function batch(k,cmd,label){
+async function batch(k,cmd,label,isRestore){
   if(busy||st[k].hits===0)return;
   busy=1;['cam','h','m'].forEach(upd);
   const stId={cam:'st-cam',h:'st-h',m:'st-m'}[k];
@@ -347,30 +355,33 @@ async function batch(k,cmd,label){
   }
 
   st[k].state=r.state||st[k].state;
+  st[k].restored = isRestore ? true : false;
+
   const okCount = r.ok||0;
   const failCount = r.fail||0;
 
   setSt(stId,'<b>'+okCount+'</b>/'+st[k].hits+' '+label.toLowerCase()+(failCount?' · '+failCount+' fallos':''),failCount?'err':'ok');
   say(r.msg||'Listo.');
 
-  /* suena activo si se aplico (verde), off si fallo todo */
-  play(okCount>0 && failCount===0 ? true : (okCount>0 ? false : false));
+  /* Modificar = sonido ON · Restaurar = sonido OFF (si aplicó) */
+  if(okCount>0 && failCount===0) play(!isRestore);
+  else play(false);
 
   busy=0;['cam','h','m'].forEach(upd);
 }
 
 /* ---------- BOTONES ---------- */
 $('bCamSearch').onclick=()=>search('cam');
-$('bCamModify').onclick=()=>batch('cam','camera_modify','Modificando');
-$('bCamRestore').onclick=()=>batch('cam','camera_restore','Restaurando');
+$('bCamModify').onclick=()=>batch('cam','camera_modify','Modificando',false);
+$('bCamRestore').onclick=()=>batch('cam','camera_restore','Restaurando',true);
 
 $('bHSearch').onclick=()=>search('h');
-$('bHModify').onclick=()=>batch('h','antena_modify','Modificando');
-$('bHRestore').onclick=()=>batch('h','antena_restore','Restaurando');
+$('bHModify').onclick=()=>batch('h','antena_modify','Modificando',false);
+$('bHRestore').onclick=()=>batch('h','antena_restore','Restaurando',true);
 
 $('bMSearch').onclick=()=>search('m');
-$('bMModify').onclick=()=>batch('m','antena_modify','Modificando');
-$('bMRestore').onclick=()=>batch('m','antena_restore','Restaurando');
+$('bMModify').onclick=()=>batch('m','antena_modify','Modificando',false);
+$('bMRestore').onclick=()=>batch('m','antena_restore','Restaurando',true);
 
 setInterval(async()=>{
   if(busy||!attached)return;
