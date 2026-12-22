@@ -1,1 +1,153 @@
-阴茎
+<!doctype html><html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+:root{--bg:#131a2a;--p:#1c2539;--l:#2e3a55;--t:#e8ecf4;--d:#8f9bb8;--a:#5ad1e6;--g:#4ade80;--r:#ff6b7a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--t);font:14px -apple-system,sans-serif;display:flex;flex-direction:column}
+header{display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--p);touch-action:none}
+header div{flex:1;min-width:0;font:11px Menlo,monospace;color:var(--d);overflow:hidden;white-space:nowrap}
+header b{display:block;font:600 15px -apple-system;color:var(--t)}
+header button{font:inherit;color:var(--t);background:var(--l);border:0;border-radius:7px;padding:6px 10px;font-weight:600}
+main{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.big{font:700 15px -apple-system;color:var(--bg);border:0;border-radius:12px;padding:20px 12px;min-height:64px;letter-spacing:0.3px}
+.big.search{background:var(--a)}
+.big.modify{background:var(--g)}
+.big.restore{background:var(--r);color:#fff}
+.big:disabled{opacity:0.35}
+.status{padding:12px;background:var(--p);border-radius:8px;font:12px Menlo,monospace;color:var(--d);text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;line-height:1.4}
+.status.ok{color:var(--g)}
+.status.err{color:var(--r)}
+.status.warn{color:var(--a)}
+footer{padding:4px 10px;font:11px Menlo;color:var(--a);min-height:22px;border-top:1px solid var(--l);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#picker button{font:600 14px -apple-system;padding:14px;border:0;border-radius:10px;color:var(--t);background:var(--p);text-align:left}
+#picker button:active{background:var(--l)}
+</style></head><body>
+<header id="hd"><div><b>Camera Hack</b><span id="tg">conectando…</span></div><button id="mn">–</button><button id="cl">✕</button></header>
+<main>
+  <div class="status" id="st">Iniciando…</div>
+  <button class="big search" id="bSearch" disabled>1 · Buscar patrón</button>
+  <button class="big modify" id="bModify" disabled>2 · Modificar cámara</button>
+  <button class="big restore" id="bRestore" disabled>3 · Restaurar cámara</button>
+</main>
+<footer id="ft">Listo.</footer>
+<script>
+const $=i=>document.getElementById(i);
+
+let seq=0, cb={}, state='', busy=0, attached=false, hitsCount=0;
+
+window.done=(i,r)=>{cb[i]&&cb[i](r);delete cb[i]};
+const call=(cmd,a={},quiet=false)=>new Promise(ok=>{cb[++seq]=ok;webkit.messageHandlers.mem.postMessage({id:seq,cmd,a})}).then(r=>{
+  if(!quiet){
+    if(r.msg)say(r.msg);
+    if(r.err)say('✗ '+r.err);
+  }
+  return r;
+});
+const say=s=>$('ft').textContent=s;
+const setStatus=(s,c)=>{$('st').innerHTML=s;$('st').className='status'+(c?' '+c:'')};
+
+$('mn').onclick=()=>call('min');
+$('cl').onclick=()=>call('close');
+let P;
+$('hd').onpointerdown=e=>{if(!e.target.closest('button')){P=[e.screenX,e.screenY];$('hd').setPointerCapture(e.pointerId)}};
+$('hd').onpointermove=e=>{if(P){call('drag',{x:e.screenX-P[0],y:e.screenY-P[1]},true);P=[e.screenX,e.screenY]}};
+$('hd').onpointerup=()=>P=null;
+
+function update(){
+  $('bSearch').disabled=!!busy||!attached;
+  $('bModify').disabled=!!busy||hitsCount===0||state==='modified';
+  $('bRestore').disabled=!!busy||hitsCount===0||state==='original';
+}
+
+async function autoAttach(){
+  const info = await call('info',{},true);
+  $('tg').textContent = info.target || 'sin target';
+  const t = (info.target||'').toLowerCase();
+  if(t.includes('freefire')||t.includes('free fire')||t.includes('freefireth')||t.includes('freefiremax')){
+    await call('attach',{pid:0},true);
+    attached=true;
+    say('✓ Dentro de Free Fire — modo interno');
+    setStatus('Modo interno. Toca <b>Buscar</b>.','ok');
+    update();
+    return;
+  }
+  say('Buscando Free Fire…');
+  const r = await call('procs',{f:'free'},true);
+  if(r.rows && r.rows.length===1){
+    const p=r.rows[0];
+    await call('attach',{pid:p.pid},true);
+    attached=true;
+    $('tg').textContent=p.name+' · '+p.pid;
+    say('✓ Adjuntado a '+p.name);
+    setStatus('Adjuntado a <b>'+p.name+'</b>. Toca <b>Buscar</b>.','ok');
+    update();
+  } else if(r.rows && r.rows.length>1){
+    say('Varios procesos — elegí uno');
+    showPicker(r.rows);
+  } else {
+    say('✗ Free Fire no encontrado');
+    setStatus('Free Fire no está corriendo. Abrí el juego y volvé a abrir el panel.','err');
+  }
+}
+
+function showPicker(rows){
+  document.getElementById('picker')?.remove();
+  const div=document.createElement('div');
+  div.id='picker';
+  div.style.cssText='position:fixed;inset:0;background:#000c;padding:24px;z-index:100;overflow:auto;display:flex;flex-direction:column;gap:8px';
+  div.innerHTML='<div style="font:12px Menlo;color:#8f9bb8;margin-bottom:8px">Elegí el proceso:</div>'+
+    rows.map(p=>`<button onclick="pickProc(${p.pid},'${p.name.replace(/'/g,'\\\'')}')">${p.name} · PID ${p.pid}${p.cur?' (actual)':''}</button>`).join('');
+  document.body.appendChild(div);
+}
+window.pickProc=async(pid,name)=>{
+  document.getElementById('picker')?.remove();
+  await call('attach',{pid},true);
+  attached=true;
+  $('tg').textContent=name+' · '+pid;
+  say('✓ Adjuntado a '+name);
+  hitsCount=0; state=''; update();
+};
+
+async function search(){
+  if(busy||!attached)return;
+  busy=1; update();
+  setStatus('Buscando patrón…','warn');
+  const r=await call('camera_search',{},true);
+  if(r.err){ setStatus('✗ '+r.err,'err'); busy=0; update(); return; }
+  hitsCount = r.hits||0;
+  state = r.state||'';
+  if(hitsCount>0){
+    setStatus('<b>'+hitsCount+'</b> coincidencias · estado: <b>'+(state==='original'?'original':'modificado')+'</b>','ok');
+    say('Listo. Ahora podés '+(state==='original'?'modificar':'restaurar')+'.');
+  } else {
+    setStatus('Sin coincidencias. Verificá que estés en una partida.','err');
+  }
+  busy=0; update();
+}
+
+async function batch(cmd,label){
+  if(busy||hitsCount===0)return;
+  busy=1; update();
+  setStatus(label+' '+hitsCount+' direcciones…','warn');
+  const r=await call(cmd,{},true);
+  if(r.err){ setStatus('✗ '+r.err,'err'); busy=0; update(); return; }
+  state = r.state||state;
+  setStatus('<b>'+(r.ok||0)+'</b>/'+hitsCount+' '+label.toLowerCase()+(r.fail?' · '+r.fail+' fallos':''), r.fail?'err':'ok');
+  say(r.msg||'Listo.');
+  busy=0; update();
+}
+
+$('bSearch').onclick=search;
+$('bModify').onclick=()=>batch('camera_modify','Modificando');
+$('bRestore').onclick=()=>batch('camera_restore','Restaurando');
+
+setInterval(async()=>{
+  if(busy||!attached)return;
+  const info=await call('info',{},true);
+  $('tg').textContent=info.target||'sin target';
+},3000);
+
+autoAttach();
+</script></body></html>
