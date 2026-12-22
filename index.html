@@ -198,15 +198,15 @@ footer{
   </div>
 
   <div class="tab-content on vip" id="tab-h">
-    <h2><span class="ic">📡</span> Antena Hombre</h2>
-    <div class="status" id="st-h">Toca <b>Antena Hombre</b>.</div>
-    <button class="big search" id="bHSearch" disabled>Antena hombre</button>
+    <h2><span class="ic">📡</span> Antena Y</h2>
+    <div class="status" id="st-h">Toca <b>Antena Y</b>.</div>
+    <button class="big search" id="bHSearch" disabled>Antena Y</button>
   </div>
 
   <div class="tab-content on" id="tab-m">
-    <h2><span class="ic">📡</span> Antena Mujer</h2>
-    <div class="status" id="st-m">Toca <b>Antena Mujer</b>.</div>
-    <button class="big search" id="bMSearch" disabled>Antena mujer</button>
+    <h2><span class="ic">📡</span> Antena X</h2>
+    <div class="status" id="st-m">Toca <b>Antena X</b>.</div>
+    <button class="big search" id="bMSearch" disabled>Antena X</button>
   </div>
 </main>
 
@@ -316,7 +316,7 @@ async function searchCam(){
     say('Listo.');
     play(true);
   } else {
-    setSt('st-cam','Sin coincidencias.','err');
+    setSt('st-cam','Error.','err');
     play(false);
   }
   busy=0;updAll();
@@ -367,7 +367,7 @@ async function autoAntena(k){
   st[k].restored=false;
 
   if(st[k].hits===0){
-    setSt(stId,'Sin coincidencias.','err');
+    setSt(stId,'Error.','err');
     play(false);
     busy=0;updAll();return;
   }
@@ -384,7 +384,7 @@ async function autoAntena(k){
   st[k].state = rm.state || 'modified';
   const okCount=rm.ok||0, failCount=rm.fail||0;
 
-  setSt(stId,'<b>'+okCount+'</b>/'+st[k].hits+' modificadas'+(failCount?' · '+failCount+' fallos':''),failCount?'err':'ok');
+  setSt(stId,'<b>'+okCount+'</b>/'+st[k].hits+' ✓'+(failCount?' · '+failCount+' fallos':''),failCount?'err':'ok');
   say(rm.msg||'Listo.');
   if(okCount>0 && failCount===0) play(true);
   else play(false);
@@ -394,8 +394,8 @@ async function autoAntena(k){
 
 /* ---------- BOTONES ---------- */
 $('bCamSearch').onclick =()=>searchCam();
-$('bCamModify').onclick =()=>batchCam('camera_modify','Modificando',false);
-$('bCamRestore').onclick=()=>batchCam('camera_restore','Restaurando',true);
+$('bCamModify').onclick =()=>batchCam('camera_modify','✓',false);
+$('bCamRestore').onclick=()=>batchCam('camera_restore','✓',true);
 
 $('bHSearch').onclick=()=>autoAntena('h');
 $('bMSearch').onclick=()=>autoAntena('m');
