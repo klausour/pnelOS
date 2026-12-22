@@ -82,11 +82,6 @@ let seq=0,cb={},busy=0,attached=false,lastT='';
 const st={cam:{hits:0,state:''},h:{hits:0,state:''},m:{hits:0,state:''}};
 const prev={cam:{s:0,m:0,r:0},h:{s:0,m:0,r:0},m:{s:0,m:0,r:0}};
 
-const TO={info:8000,drag:4000,close:4000,min:4000,attach:20000,procs:15000,
-  camera_search:120000,antena_search:120000,
-  camera_modify:60000,antena_modify:60000,
-  camera_restore:60000,antena_restore:60000};
-
 const snd={on:new Audio("https://files.catbox.moe/d4cxsv.mp3"),
            off:new Audio("https://files.catbox.moe/mgr2ub.mp3")};
 snd.on.preload=snd.off.preload="auto";
@@ -98,11 +93,11 @@ const setSt=(id,h,c)=>{const e=$(id);if(e){e.innerHTML=h;e.className='st'+(c?' '
 
 function call(cmd,a={},quiet=false){
   if(!BR)return Promise.reject(new Error('sin bridge'));
-  return new Promise((ok,ko)=>{
+  return new Promise(ok=>{
     const id=++seq;
-    const to=setTimeout(()=>{delete cb[id];ko(new Error('timeout '+cmd))},TO[cmd]||15000);
-    cb[id]=r=>{clearTimeout(to);delete cb[id];ok(r)};
-    try{BR.postMessage({id,cmd,a})}catch(e){clearTimeout(to);delete cb[id];ko(e)}
+    cb[id]=r=>{delete cb[id];ok(r)};
+    try{BR.postMessage({id,cmd,a})}
+    catch(e){delete cb[id];ok({err:e.message})}
   }).then(r=>{
     if(!quiet){if(r.msg)say(r.msg);if(r.err)say('✗ '+r.err)}
     return r;
@@ -173,9 +168,7 @@ async function search(k){
   busy=1;syncAll();
   const sid='s-'+k;setSt(sid,'Buscando…','warn');
   st[k].hits=0;st[k].state='';
-  let r;
-  try{r=await call(k==='cam'?'camera_search':'antena_search',k==='cam'?{}:{tipo:k},true)}
-  catch(e){setSt(sid,'✗ '+e.message,'err');busy=0;syncAll();return}
+  const r=await call(k==='cam'?'camera_search':'antena_search',k==='cam'?{}:{tipo:k},true);
   if(r.err){setSt(sid,'✗ '+r.err,'err');busy=0;syncAll();return}
   st[k].hits=r.hits||0;st[k].state=r.state||'';
   if(st[k].hits>0){
@@ -190,9 +183,7 @@ async function run(k,cmd,label){
   if(busy||st[k].hits===0)return;
   busy=1;syncAll();
   const sid='s-'+k;setSt(sid,label+' '+st[k].hits+' direcciones…','warn');
-  let r;
-  try{r=await call(cmd,k==='cam'?{}:{tipo:k},true)}
-  catch(e){setSt(sid,'✗ '+e.message,'err');busy=0;syncAll();return}
+  const r=await call(cmd,k==='cam'?{}:{tipo:k},true);
   if(r.err){setSt(sid,'✗ '+r.err,'err');busy=0;syncAll();return}
   st[k].state=r.state||st[k].state;
   setSt(sid,'<b>'+(r.ok||0)+'</b>/'+st[k].hits+' · '+label+
@@ -205,19 +196,18 @@ const restore=k=>run(k,k==='cam'?'camera_restore':'antena_restore','Restauradas'
 
 async function autoAttach(){
   if(!BR){say('✗ sin bridge nativo');return}
-  let info;
-  try{info=await call('info',{},true)}catch(e){say('✗ '+e.message);return}
+  const info=await call('info',{},true);
   const t=info.target||'sin target';
   $('tg').textContent=t;
   if(/freefire|free fire|freefireth|freefiremax/.test(t.toLowerCase())){
-    let r;try{r=await call('attach',{pid:0},true)}catch(e){say('✗ '+e.message);return}
+    const r=await call('attach',{pid:0},true);
     if(r.err){say('✗ attach: '+r.err);return}
     attached=true;say('✓ Modo interno');syncAll();return;
   }
-  let p;try{p=await call('procs',{f:'free'},true)}catch(e){say('✗ '+e.message);return}
+  const p=await call('procs',{f:'free'},true);
   if(p.rows&&p.rows.length===1){
-    const x=p.rows[0];let r;
-    try{r=await call('attach',{pid:x.pid},true)}catch(e){say('✗ '+e.message);return}
+    const x=p.rows[0];
+    const r=await call('attach',{pid:x.pid},true);
     if(r.err){say('✗ attach: '+r.err);return}
     attached=true;$('tg').textContent=x.name+' · '+x.pid;
     say('✓ Adjuntado a '+x.name);syncAll();
@@ -234,8 +224,7 @@ if(typeof setButtonAction==='function')setButtonAction(()=>{
 autoAttach();
 setInterval(async()=>{
   if(busy||!BR)return;
-  let info;
-  try{info=await call('info',{},true)}catch(e){attached=false;syncAll();return}
+  const info=await call('info',{},true);
   const t=info.target||'sin target';
   $('tg').textContent=t;
   if(t!==lastT){lastT=t;attached=false;syncAll();if(t!=='sin target')autoAttach()}
