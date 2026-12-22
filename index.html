@@ -99,31 +99,34 @@ main::-webkit-scrollbar{display:none}
 .st.err{border-color:#6b2c2c;color:#ff8080;background:#160c0c}
 .st.warn{border-color:#6b5a2c;color:#f0d27c;background:#16120c}
 
-/* ---------- SWITCH ROWS ---------- */
+/* ---------- SWITCH BUTTONS ---------- */
 .row{
   display:flex;align-items:center;justify-content:space-between;
   padding:9px 4px;
 }
 .row span{font-weight:700;font-size:15px;color:#eef7ee}
-.row input{display:none}
-.row label{
+
+.sw{
   position:relative;flex:0 0 auto;
   width:52px;height:29px;border-radius:15px;
   background:var(--red);
+  border:0;padding:0;
   transition:background .18s;
-  cursor:pointer;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
+  cursor:pointer;
+  -webkit-appearance:none;appearance:none;
 }
-.row label::after{
+.sw::after{
   content:"";position:absolute;top:3px;left:3px;
   width:23px;height:23px;border-radius:50%;
   background:#fff;
   transition:transform .18s;
   box-shadow:0 1px 3px rgba(0,0,0,.45);
+  pointer-events:none;
 }
-.row input:checked + label{background:var(--green)}
-.row input:checked + label::after{transform:translateX(23px)}
-.row input:disabled + label{opacity:.4}
+.sw.on{background:var(--green)}
+.sw.on::after{transform:translateX(23px)}
+.sw:disabled{opacity:.4;cursor:default}
 
 /* ---------- VIP RIBBON ---------- */
 .sec.vip::after{
@@ -165,17 +168,17 @@ footer#ft{
   </header>
 
   <main>
-    <section class="sec">
+    <section class="sec" data-k="cam">
       <h2><span class="ic">📷</span> Cámara</h2>
       <div class="st" id="s-cam">Toca <b>Buscar</b>.</div>
     </section>
 
-    <section class="sec vip">
+    <section class="sec vip" data-k="h">
       <h2><span class="ic">📡</span> Antena Hombre</h2>
       <div class="st" id="s-h">✗ Primero buscá el patrón.</div>
     </section>
 
-    <section class="sec">
+    <section class="sec" data-k="m">
       <h2><span class="ic">📡</span> Antena Mujer</h2>
       <div class="st" id="s-m">✗ Primero buscá el patrón.</div>
     </section>
@@ -188,16 +191,13 @@ footer#ft{
 const $=i=>document.getElementById(i);
 const BR=window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.mem;
 let seq=0,cb={},busy=0,attached=false,lastT='';
-let suppress=false;
 const st={cam:{hits:0,state:''},h:{hits:0,state:''},m:{hits:0,state:''}};
 
 /* ---------- SONIDOS ---------- */
 const snd={
   on:new Audio("https://files.catbox.moe/d4cxsv.mp3"),
-  off:new Audio("https://files.catbox.moe/mg2ub.mp3")
+  off:new Audio("https://files.catbox.moe/mgr2ub.mp3")
 };
-/* fix: URL original off era mgr2ub.mp3 */
-snd.off.src="https://files.catbox.moe/mgr2ub.mp3";
 snd.on.preload=snd.off.preload="auto";
 const play=o=>{const a=snd[o?"on":"off"];try{a.currentTime=0;a.play().catch(()=>{})}catch(e){}};
 
@@ -206,16 +206,13 @@ window.done=(i,r)=>{if(cb[i]){const f=cb[i];delete cb[i];f(r)}};
 const say=s=>{const e=$('ft');if(e)e.textContent=s};
 const setSt=(id,h,c)=>{const e=$(id);if(e){e.innerHTML=h;e.className='st'+(c?' '+c:'')}};
 
-function call(cmd,a={},quiet=false,timeoutMs=15000){
+function call(cmd,a={},quiet=false){
   if(!BR)return Promise.reject(new Error('sin bridge'));
   return new Promise(ok=>{
     const id=++seq;
-    const timer=setTimeout(()=>{
-      if(cb[id]){delete cb[id];ok({err:'timeout '+timeoutMs+'ms'})}
-    },timeoutMs);
-    cb[id]=r=>{clearTimeout(timer);ok(r)};
+    cb[id]=r=>ok(r);
     try{BR.postMessage({id,cmd,a})}
-    catch(e){clearTimeout(timer);delete cb[id];ok({err:e.message})}
+    catch(e){delete cb[id];ok({err:e.message})}
   }).then(r=>{
     if(!quiet){if(r.msg)say(r.msg);if(r.err)say('✗ '+r.err)}
     return r;
@@ -251,20 +248,21 @@ $('hd').onpointermove=e=>{
 $('hd').onpointerup=()=>P=null;
 $('hd').onpointercancel=()=>P=null;
 
-/* ---------- CREAR SWITCHES ---------- */
-['cam','h','m'].forEach((k,i)=>{
-  const sec=document.querySelectorAll('.sec')[i];
+/* ---------- CREAR BOTONES SWITCH ---------- */
+const ACTIONS=[['s','Buscar'],['m','Modificar'],['r','Restaurar']];
+
+['cam','h','m'].forEach(k=>{
+  const sec=document.querySelector('.sec[data-k="'+k+'"]');
   if(!sec)return;
-  [['s','Buscar'],['m','Modificar'],['r','Restaurar']].forEach(([key,txt])=>{
+  ACTIONS.forEach(([key,txt])=>{
     const row=document.createElement('div');row.className='row';
     const sp=document.createElement('span');sp.textContent=txt;
-    const inp=document.createElement('input');inp.type='checkbox';inp.id='sw-'+k+'-'+key;
-    const lb=document.createElement('label');lb.htmlFor=inp.id;
-    inp.addEventListener('change',()=>{
-      if(suppress)return;
-      act(k,key);
-    });
-    row.append(sp,inp,lb);
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='sw';
+    btn.id='sw-'+k+'-'+key;
+    btn.addEventListener('click',()=>act(k,key));
+    row.append(sp,btn);
     sec.appendChild(row);
   });
 });
@@ -277,13 +275,17 @@ function sync(k){
   const hasHits=s.hits>0;
   const isMod=s.state==='modified';
 
-  suppress=true;
-  S.checked=false; S.disabled=!!busy||!attached;
-  M.checked=false; M.disabled=!!busy||!attached||!hasHits||isMod;
-  R.checked=false; R.disabled=!!busy||!attached||!hasHits||!isMod;
-  suppress=false;
+  S.classList.remove('on'); S.disabled=!!busy||!attached;
+  M.classList.remove('on'); M.disabled=!!busy||!attached||!hasHits||isMod;
+  R.classList.remove('on'); R.disabled=!!busy||!attached||!hasHits||!isMod;
 }
 const syncAll=()=>['cam','h','m'].forEach(sync);
+
+function pulse(k,key,on){
+  const b=$('sw-'+k+'-'+key);
+  if(!b)return;
+  b.classList.toggle('on',!!on);
+}
 
 function act(k,key){
   if(busy||!attached){syncAll();return}
@@ -296,6 +298,7 @@ function act(k,key){
 async function search(k){
   if(busy||!attached)return;
   busy=1;syncAll();
+  pulse(k,'s',true);
   const sid='s-'+k;
   setSt(sid,'Buscando…','warn');
   st[k].hits=0;st[k].state='';
@@ -305,6 +308,8 @@ async function search(k){
     k==='cam'?{}:{tipo:k},
     true
   );
+
+  pulse(k,'s',false);
 
   if(r.err){
     setSt(sid,'✗ '+r.err,'err');
@@ -326,13 +331,16 @@ async function search(k){
   busy=0;syncAll();
 }
 
-async function run(k,cmd,label,isRestore){
+async function run(k,cmd,label,isRestore,key){
   if(busy||st[k].hits===0)return;
   busy=1;syncAll();
+  pulse(k,key,true);
   const sid='s-'+k;
   setSt(sid,label+' '+st[k].hits+' direcciones…','warn');
 
   const r=await call(cmd,k==='cam'?{}:{tipo:k},true);
+
+  pulse(k,key,false);
 
   if(r.err){
     setSt(sid,'✗ '+r.err,'err');
@@ -347,8 +355,8 @@ async function run(k,cmd,label,isRestore){
   busy=0;syncAll();
 }
 
-const modify=k=>run(k,k==='cam'?'camera_modify':'antena_modify','Modificadas',false);
-const restore=k=>run(k,k==='cam'?'camera_restore':'antena_restore','Restauradas',true);
+const modify=k=>run(k,k==='cam'?'camera_modify':'antena_modify','Modificadas',false,'m');
+const restore=k=>run(k,k==='cam'?'camera_restore':'antena_restore','Restauradas',true,'r');
 
 /* ---------- ATTACH ---------- */
 async function autoAttach(){
