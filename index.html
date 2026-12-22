@@ -3,15 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-<link rel="stylesheet" href="https://unpkg.com/element-ui@2.15.7/lib/theme-chalk/index.css">
-<link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/vue@2.6/dist/vue.min.js"></script>
-<script src="https://unpkg.com/element-ui@2.15.7/lib/index.js"></script>
+<title>Menu FF</title>
 <style>
 *{padding:0;margin:0;font:bold 1em/1.5em Verdana,Geneva,sans-serif;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
 html,body{height:100%;overflow:hidden;background:transparent}
-#app{width:100%;height:100%}
 
 .ayimgui{
     position:fixed;
@@ -20,145 +15,146 @@ html,body{height:100%;overflow:hidden;background:transparent}
     top:calc(50% - 210px);
     left:calc(50% - 180px);
     z-index:999;
-    background-color:#000;
-    background-image:url("https://i.imgur.com/8ci8tqC.gif");
-    background-size:155%;
     border-radius:28px;
     overflow:hidden;
     user-select:none;
     zoom:1.1;
-    border:2px solid rgba(124,252,0);
-    box-shadow:0 0 15px rgba(124,252,0,0.5);
+    background-color:#000;
+    background-image:url("https://files.catbox.moe/kxcckp.jpg");
+    background-size:cover;
+    background-position:center;
+    border:1px solid rgba(124,252,0);
+    box-shadow:0 0 15px rgba(124,252,0,0.4);
     animation:borderGlow 2s infinite;
 }
 @keyframes borderGlow{
-    0%{border-color:rgba(124,252,0,0.5)}
-    50%{border-color:rgba(124,252,0,1)}
-    100%{border-color:rgba(124,252,0,0.5)}
+    0%{box-shadow:0 0 8px rgba(124,252,0,0.3)}
+    50%{box-shadow:0 0 18px rgba(124,252,0,0.7)}
+    100%{box-shadow:0 0 8px rgba(124,252,0,0.3)}
 }
-.ayimgui .aytitle{
-    padding:8px;
-    font-size:20px;
-    background-size:154%;
-    background-image:url("https://i.imgur.com/8ci8tqC.gif");
-    border:1px solid rgba(124,252,0);
+
+.aytitle{
+    padding:8px 12px;
+    font-size:18px;
+    background-color:rgba(0,0,0,0.7);
+    border-bottom:1px solid rgba(124,252,0);
     position:relative;
+    height:42px;
+    line-height:26px;
 }
 .title-age{
     display:inline-block;
-    margin-left:15px;
+    margin-left:6px;
+    color:#f0f0f0;
     font-weight:bold;
-    animation:titleRainbow 2s linear infinite;
-    text-shadow:0 0 5px rgba(0,0,0,0.7);
-    position:relative;
-    z-index:2;
+    text-shadow:0 0 5px rgba(0,0,0,0.9);
 }
-@keyframes titleRainbow{
-    0%{color:#ff0000}14%{color:#ff8800}28%{color:#ffff00}42%{color:#00ff00}
-    57%{color:#00ffff}71%{color:#0000ff}85%{color:#ff00ff}100%{color:#ff0000}
-}
-.ayimgui .aytitle .titleClose{
+.titleClose{
     position:absolute;
-    top:8px;right:10px;
+    top:8px;
+    right:12px;
     color:#F0F0F0;
     font-size:20px;
     cursor:pointer;
-    z-index:3;
+    font-weight:normal;
+    width:26px;
+    height:26px;
+    line-height:22px;
+    text-align:center;
+    border-radius:6px;
 }
-.ayimgui .aytitle .titleClose:hover{color:#409EFF}
+.titleClose:active{background:rgba(255,255,255,0.15)}
 
-.ayimgui .aybody{
-    padding:15px;
-    height:calc(100% - 21px - 15px - 15px);
-    overflow:auto;
-    font-size:15px;
+.aybody{
+    padding:12px 14px;
+    height:calc(100% - 42px);
+    overflow-y:auto;
+    background-color:rgba(0,0,0,0.55);
     position:relative;
 }
-.color-Time{font-size:13px;color:#FFFF00;margin-bottom:8px;text-align:center}
+
+.color-Time{
+    font-size:12px;
+    color:#FFFF00;
+    text-align:center;
+    margin-bottom:8px;
+}
+
 .aytext{
     width:100%;
+    padding:6px 0;
     margin-bottom:10px;
-    border:3px solid rgba(124,252,0);
-    border-radius:8px;
-    overflow:hidden;
-    position:relative;
-}
-.aytext p{
-    font-family:'Arial',sans-serif;
-    font-weight:bold;
-    font-style:italic;
-    font-size:15px;
-    padding:10px;
     text-align:center;
-    animation:moveText 8s linear infinite,rainbowText 2s linear infinite;
-    white-space:nowrap;
-    text-shadow:2px 2px 4px rgba(0,0,0,0.5);
+    color:#7CFC00;
+    border:2px solid rgba(124,252,0);
+    border-radius:8px;
+    font-size:13px;
 }
-@keyframes moveText{
-    0%{transform:translate(-100%,0)}
-    50%{transform:translate(100%,0)}
-    100%{transform:translate(-100%,0)}
+
+.status{
+    font-family:Menlo,monospace;
+    font-size:11px;
+    color:#8f9bb8;
+    text-align:center;
+    margin-bottom:8px;
+    min-height:14px;
+    font-weight:normal;
 }
-@keyframes rainbowText{
-    0%{color:#ff0000}15%{color:#ff8800}30%{color:#ffff00}
-    45%{color:#00ff00}60%{color:#00ffff}75%{color:#0000ff}
-    90%{color:#ff00ff}100%{color:#ff0000}
-}
+.status.ok{color:#4ade80}
+.status.err{color:#ff6b7a}
 
 .custom-switch{
     display:flex;
     align-items:center;
     justify-content:space-between;
     margin-bottom:10px;
-    padding-bottom:8px;
+    padding-bottom:6px;
 }
 .color-Texteffect{
-    font-size:15px;
-    font-weight:bold;
-    margin-right:20px;
-    animation:textGlow 2s infinite;
-    text-shadow:0 0 5px rgba(255,255,255,0.5);
+    font-size:14px;
+    color:#FFFFFF;
+    margin-right:12px;
     flex:1;
 }
-@keyframes textGlow{
-    0%{color:#ffffff;text-shadow:0 0 5px rgba(255,255,255,0.2)}
-    50%{color:#7CFC00;text-shadow:0 0 10px rgba(124,252,0,0.5)}
-    100%{color:#ffffff;text-shadow:0 0 5px rgba(255,255,255,0.2)}
-}
+
 .custom-switch input[type="checkbox"]{display:none}
+
 .custom-switch input[type="checkbox"]+label{
     position:relative;
     display:inline-block;
-    width:40px;height:24px;
+    width:40px;
+    height:24px;
     border-radius:12px;
-    background:#ff0000;
+    background-color:#ff0000;
     cursor:pointer;
-    transition:all 0.4s ease;
-    overflow:hidden;
+    transition:background-color 0.3s;
     flex-shrink:0;
+    -webkit-tap-highlight-color:transparent;
 }
 .custom-switch input[type="checkbox"]+label::before{
     content:"";
     position:absolute;
-    top:2px;left:2px;
-    width:20px;height:20px;
+    top:3px;
+    left:3px;
+    width:18px;
+    height:18px;
     border-radius:50%;
-    background:#fff;
-    transition:all 0.4s ease;
-    box-shadow:0 0 5px rgba(0,0,0,0.3);
+    background-color:#fff;
+    transition:all 0.3s;
 }
-.custom-switch input[type="checkbox"]:checked+label{
-    background:#33ff00;
-    box-shadow:0 0 10px rgba(51,255,0,0.5);
-}
+.custom-switch input[type="checkbox"]:checked+label{background-color:#33ff00}
 .custom-switch input[type="checkbox"]:checked+label::before{
     left:calc(100% - 3px);
     transform:translateX(-100%);
 }
-.custom-switch.disabled label{opacity:0.4;pointer-events:none}
+
+.custom-switch.busy input[type="checkbox"]+label{
+    opacity:0.5;
+    pointer-events:none;
+}
 
 .vip{
-    background:linear-gradient(45deg,#ffd700,#ffa500);
+    background-color:gold;
     color:black;
     padding:3px 16px;
     position:absolute;
@@ -166,209 +162,216 @@ html,body{height:100%;overflow:hidden;background:transparent}
     right:0;
     transform:rotate(-45deg) translate(15px,15px);
     transform-origin:right bottom;
-    box-shadow:0 0 10px rgba(255,215,0,0.5);
-    animation:vipGlow 2s infinite;
     font-size:11px;
+    pointer-events:none;
 }
-@keyframes vipGlow{
-    0%{filter:brightness(1)}
-    50%{filter:brightness(1.2)}
-    100%{filter:brightness(1)}
-}
-
-.status-line{
-    font-family:Menlo,monospace;
-    font-size:10px;
-    color:#8f9bb8;
-    text-align:center;
-    margin-bottom:8px;
-    min-height:14px;
-}
-.status-line.err{color:#ff6b7a}
-.status-line.ok{color:#4ade80}
-
-.busy-overlay{
-    position:absolute;
-    inset:0;
-    background:rgba(0,0,0,0.6);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    z-index:10;
-    font-family:Menlo,monospace;
-    font-size:12px;
-    color:#5ad1e6;
-}
-.busy-overlay.hidden{display:none}
 </style>
 </head>
 <body>
 
-<div id="app">
-    <div class="ayimgui" ref="menuMain">
-        <div class="aytitle">
-            <span class="title-age">亗 K̳l̳a̳u̳s̳o̳u̳r̳ M̳O̳D̳ 亗</span>
-            <i class="titleClose el-icon-close" @click="closePanel"></i>
+<div class="ayimgui">
+    <div class="aytitle">
+        <span class="title-age">亗 Klausour MOD 亗</span>
+        <span class="titleClose" onclick="closePanel()">✕</span>
+    </div>
+
+    <div class="aybody">
+        <div class="color-Time"><div class="box">21/6/2024 🕰 6:00:00</div></div>
+        <div class="aytext">ミ★Youtube:Klausour★彡</div>
+        <div class="status" id="status">Iniciando…</div>
+
+        <div class="custom-switch" id="sw-cam">
+            <span class="color-Texteffect">📷 Cámara</span>
+            <input type="checkbox" id="s-cam">
+            <label for="s-cam"></label>
         </div>
 
-        <div class="aybody">
-            <div class="busy-overlay" v-if="busy">{{ busyMsg }}</div>
+        <div class="custom-switch" id="sw-h">
+            <span class="color-Texteffect">📡 Antena Hombre</span>
+            <input type="checkbox" id="s-h">
+            <label for="s-h"></label>
+        </div>
 
-            <div class="color-Time">
-                <em>{{ now }}</em>
-            </div>
-
-            <div class="aytext">
-                <p>ミ★ ʏᴏᴜᴛᴜʙᴇ: ᴋʟᴀᴜꜱᴏᴜʀ ★彡</p>
-            </div>
-
-            <div class="status-line" :class="statusClass">{{ status }}</div>
-
-            <div class="custom-switch" :class="{disabled: busy}">
-                <span class="color-Texteffect">📷 Cámara</span>
-                <input type="checkbox" id="sCam" v-model="sw.camera" @change="toggleHack('camera')">
-                <label for="sCam"></label>
-            </div>
-
-            <div class="custom-switch" :class="{disabled: busy}">
-                <span class="color-Texteffect">📡 Antena Hombre</span>
-                <input type="checkbox" id="sH" v-model="sw.h" @change="toggleHack('h')">
-                <label for="sH"></label>
-            </div>
-
-            <div class="custom-switch" :class="{disabled: busy}">
-                <span class="color-Texteffect">📡 Antena Mujer</span>
-                <input type="checkbox" id="sM" v-model="sw.m" @change="toggleHack('m')">
-                <label for="sM"></label>
-            </div>
-
-            <div class="vip">VIP</div>
+        <div class="custom-switch" id="sw-m">
+            <span class="color-Texteffect">📡 Antena Mujer</span>
+            <input type="checkbox" id="s-m">
+            <label for="s-m"></label>
         </div>
     </div>
+
+    <div class="vip">VIP</div>
 </div>
 
 <script>
 // ============================================================
 //  Puente con MemPanel.mm
 // ============================================================
-let seq = 0, cb = {};
-window.done = (i, r) => { cb[i] && cb[i](r); delete cb[i]; };
+let seq = 0;
+const cb = {};
+window.done = (i, r) => { if (cb[i]) cb[i](r); delete cb[i]; };
 
-function call(cmd, a = {}) {
+function call(cmd, a) {
     return new Promise(ok => {
+        if (typeof webkit === 'undefined' || !webkit.messageHandlers || !webkit.messageHandlers.mem) {
+            ok({ err: 'No bridge' });
+            return;
+        }
         cb[++seq] = ok;
-        webkit.messageHandlers.mem.postMessage({id: seq, cmd, a});
+        webkit.messageHandlers.mem.postMessage({ id: seq, cmd: cmd, a: a || {} });
     });
 }
 
 // ============================================================
 //  Sonidos
 // ============================================================
-const SOUND_ON  = 'https://files.catbox.moe/d4cxsv.mp3';
-const SOUND_OFF = 'https://files.catbox.moe/mgr2ub.mp3';
+const soundOn  = new Audio('https://files.catbox.moe/d4cxsv.mp3');
+const soundOff = new Audio('https://files.catbox.moe/mgr2ub.mp3');
+soundOn.preload  = 'auto';
+soundOff.preload = 'auto';
+soundOn.volume   = 0.7;
+soundOff.volume  = 0.7;
+
 function playSound(isOn) {
     try {
-        const audio = new Audio(isOn ? SOUND_ON : SOUND_OFF);
-        audio.volume = 0.7;
-        audio.play().catch(() => {});
+        const a = isOn ? soundOn : soundOff;
+        a.currentTime = 0;
+        a.play().catch(() => {});
     } catch (e) {}
 }
 
 // ============================================================
-//  Vue app
+//  Helpers
 // ============================================================
-new Vue({
-    el: '#app',
-    data() {
-        return {
-            sw: { camera: false, h: false, m: false },
-            now: '',
-            busy: false,
-            busyMsg: '',
-            status: 'Listo.',
-            statusClass: ''
-        };
-    },
-    mounted() {
-        this.tick();
-        setInterval(() => this.tick(), 1000);
-        this.loopy();
-    },
-    methods: {
-        tick() {
-            const d = new Date();
-            const p = n => (n < 10 ? '0' + n : '' + n);
-            this.now = `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}  🕰 ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
-        },
-        say(s, cls='') {
-            this.status = s;
-            this.statusClass = cls;
-        },
-        async loopy() {
-            let sWord = "";
-            while (sWord !== "poonghax") {
-                sWord = prompt("Nhập Key");
-                if (sWord === null) { sWord = ""; break; }
-            }
-            if (sWord !== "poonghax") {
-                this.say("Acceso denegado", "err");
-                await call('close');
-            } else {
-                this.say("Bienvenido ✦", "ok");
-            }
-        },
-        closePanel() {
-            call('close');
-        },
-        async toggleHack(tipo) {
-            if (this.busy) return;
-            const on = this.sw[tipo];
-            const labels = { camera: 'Cámara', h: 'Antena Hombre', m: 'Antena Mujer' };
-            const searchCmd = tipo === 'camera' ? 'camera_search' : 'antena_search';
-            const modCmd    = tipo === 'camera' ? 'camera_modify' : 'antena_modify';
-            const resCmd    = tipo === 'camera' ? 'camera_restore' : 'antena_restore';
-            const params    = tipo === 'camera' ? {} : { tipo };
+const $ = id => document.getElementById(id);
+let busy = false;
 
-            this.busy = true;
+function setStatus(text, cls) {
+    const el = $('status');
+    el.textContent = text;
+    el.className = 'status' + (cls ? ' ' + cls : '');
+}
 
-            if (on) {
-                // ON: buscar → modificar
-                this.busyMsg = `Buscando ${labels[tipo]}…`;
-                let r = await call(searchCmd, params);
-                if (r.err || !r.hits) {
-                    this.busy = false;
-                    this.sw[tipo] = false;
-                    this.say(`✗ ${labels[tipo]} no encontrada`, 'err');
-                    playSound(false);
-                    return;
-                }
-                this.busyMsg = `Aplicando (${r.hits} hits)…`;
-                r = await call(modCmd, params);
-                this.busy = false;
-                if (r.err) {
-                    this.sw[tipo] = false;
-                    this.say(`✗ ${r.err}`, 'err');
-                    playSound(false);
-                    return;
-                }
-                this.say(`✓ ${labels[tipo]} activada · ${r.ok}/${r.hits||r.ok}`, 'ok');
-                playSound(true);
-            } else {
-                // OFF: restaurar
-                this.busyMsg = `Restaurando ${labels[tipo]}…`;
-                let r = await call(resCmd, params);
-                this.busy = false;
-                if (r.err) {
-                    this.say(`✗ ${r.err}`, 'err');
-                    playSound(false);
-                    return;
-                }
-                this.say(`✓ ${labels[tipo]} restaurada`, 'ok');
-                playSound(false);
-            }
-        }
+function setBusy(tipo, on) {
+    const wrap = $('sw-' + tipo);
+    if (wrap) wrap.classList.toggle('busy', !!on);
+    const input = $('s-' + tipo);
+    if (input) input.disabled = !!on;
+}
+
+// ============================================================
+//  Reloj
+// ============================================================
+function tick() {
+    const d = new Date();
+    const p = n => n < 10 ? '0' + n : '' + n;
+    const el = document.querySelector('.box');
+    if (el) {
+        el.innerHTML = p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() +
+            ' 🕰 ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
     }
+}
+setInterval(tick, 1000);
+tick();
+
+// ============================================================
+//  Hacks
+// ============================================================
+const HACKS = {
+    cam: { label: 'Cámara',        search: 'camera_search', modify: 'camera_modify', restore: 'camera_restore', params: null },
+    h:   { label: 'Antena Hombre', search: 'antena_search', modify: 'antena_modify', restore: 'antena_restore', params: { tipo: 'h' } },
+    m:   { label: 'Antena Mujer',  search: 'antena_search', modify: 'antena_modify', restore: 'antena_restore', params: { tipo: 'm' } }
+};
+
+async function toggleHack(tipo, wantOn) {
+    if (busy) return;
+    const cfg = HACKS[tipo];
+    const input = $('s-' + tipo);
+    if (!cfg || !input) return;
+
+    busy = true;
+    setBusy(tipo, true);
+
+    try {
+        if (wantOn) {
+            setStatus('Buscando ' + cfg.label + '…');
+            let r = await call(cfg.search, cfg.params || {});
+            if (r.err || !r.hits) {
+                input.checked = false;
+                setStatus('✗ ' + (r.err || 'no encontrada'), 'err');
+                playSound(false);
+                return;
+            }
+            setStatus('Aplicando (' + r.hits + ' hits)…');
+            r = await call(cfg.modify, cfg.params || {});
+            if (r.err) {
+                input.checked = false;
+                setStatus('✗ ' + r.err, 'err');
+                playSound(false);
+                return;
+            }
+            setStatus('✓ ' + cfg.label + ' activada', 'ok');
+            playSound(true);
+        } else {
+            setStatus('Restaurando ' + cfg.label + '…');
+            const r = await call(cfg.restore, cfg.params || {});
+            if (r.err) {
+                setStatus('✗ ' + r.err, 'err');
+                playSound(false);
+                return;
+            }
+            setStatus('✓ ' + cfg.label + ' restaurada', 'ok');
+            playSound(false);
+        }
+    } catch (e) {
+        setStatus('✗ error', 'err');
+        if (input.checked !== wantOn) input.checked = !wantOn;
+    } finally {
+        busy = false;
+        setBusy(tipo, false);
+    }
+}
+
+['cam', 'h', 'm'].forEach(tipo => {
+    const input = $('s-' + tipo);
+    if (!input) return;
+    input.addEventListener('change', () => {
+        toggleHack(tipo, input.checked);
+    });
 });
+
+// ============================================================
+//  Cerrar
+// ============================================================
+function closePanel() {
+    call('close');
+}
+
+// ============================================================
+//  Password
+// ============================================================
+function askPassword() {
+    return new Promise(resolve => {
+        let s = '';
+        while (s !== 'poonghax') {
+            s = prompt('Nhập Key');
+            if (s === null || s === '') { resolve(false); return; }
+        }
+        resolve(true);
+    });
+}
+
+// ============================================================
+//  Boot
+// ============================================================
+(async function boot() {
+    const ok = await askPassword();
+    if (!ok) {
+        setStatus('Acceso denegado', 'err');
+        setTimeout(closePanel, 600);
+        return;
+    }
+    setStatus('Listo.');
+})();
 </script>
 
 </body>
