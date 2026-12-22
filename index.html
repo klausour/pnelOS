@@ -1,84 +1,8 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Hack Panel</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font:bold 14px/1.4 Verdana,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{height:100%;overflow:hidden;background:transparent}
-#wrap{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:334px;
-max-height:86vh;display:flex;flex-direction:column;background:#000;color:#eee;
-border:1px solid #7CFC00;border-radius:22px;overflow:hidden;z-index:999;
-box-shadow:0 0 18px rgba(124,252,0,.18)}
-#wrap.min{height:40px}
-.hd{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#0a0a0a;
-border-bottom:1px solid #1d1d1d;touch-action:none}
-.hd div{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
-.hd b{display:block;font-size:15px;color:#eee}
-.hd span{font:10px Menlo,monospace;color:#7CFC00;display:block;overflow:hidden;text-overflow:ellipsis}
-.hd button{font-size:16px;color:#eee;background:none;border:0;padding:0 4px}
-.hd button:active{color:#409EFF}
-.bd{position:relative;padding:12px 12px 28px;overflow:auto;display:flex;flex-direction:column;gap:10px}
-.clock{text-align:center;font-size:11px;color:#FF0}
-.credit{text-align:center;font-size:12px;color:#7CFC00;margin-bottom:2px}
-.sec{background:#070707;border:1px solid #1a1a1a;border-radius:14px;padding:10px 11px 6px}
-.sec h3{font-size:12px;color:#7CFC00;letter-spacing:.5px;margin-bottom:8px;
-border-bottom:1px solid #161616;padding-bottom:6px}
-.st{padding:8px;background:#0d0d0d;border:1px solid #1e1e1e;border-radius:9px;
-font:11px Menlo,monospace;color:#888;text-align:center;min-height:38px;
-display:flex;align-items:center;justify-content:center;line-height:1.35;margin-bottom:6px}
-.st.ok{color:#3f0;border-color:#2a4d00;background:#081000}
-.st.err{color:#ff6b7a;border-color:#4d1a1f;background:#120809}
-.st.warn{color:#409EFF;border-color:#1d3a4d;background:#060d12}
-.row{display:flex;align-items:center;justify-content:space-between;padding:7px 1px}
-.row span{color:#ccc;font-size:13px;flex:1;margin-right:12px}
-.row input{display:none}
-.row label{width:44px;height:26px;border-radius:13px;background:#f00;position:relative;
-flex:none;transition:background .18s,box-shadow .18s;cursor:pointer}
-.row label::before{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;
-border-radius:50%;background:#fff;transition:left .18s}
-.row input:checked+label{background:#3f0;box-shadow:0 0 10px rgba(51,255,0,.5)}
-.row input:checked+label::before{left:24px}
-.row input:disabled+label{opacity:.28;box-shadow:none}
-.ft{padding:5px 12px;font:10px Menlo,monospace;color:#7CFC00;border-top:1px solid #1d1d1d;
-white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:22px}
-.vip{position:absolute;bottom:12px;right:-26px;background:gold;color:#000;font-size:10px;
-padding:2px 30px;transform:rotate(-45deg)}
-</style>
-</head>
-<body>
-
-<div id="wrap">
-  <div class="hd" id="hd">
-    <div><b>亗 Hack Panel 亗</b><span id="tg">conectando…</span></div>
-    <button id="mn">–</button><button id="cl">✕</button>
-  </div>
-  <div class="bd">
-    <div class="clock" id="ck"></div>
-    <div class="credit">ミ★Youtube:Klausour★彡</div>
-
-    <div class="sec">
-      <h3>📷 CÁMARA</h3>
-      <div class="st" id="s-cam">Toca <b>Buscar</b>.</div>
-    </div>
-    <div class="sec">
-      <h3>📡 ANTENA HOMBRE</h3>
-      <div class="st" id="s-h">Toca <b>Buscar</b>.</div>
-    </div>
-    <div class="sec">
-      <h3>📡 ANTENA MUJER</h3>
-      <div class="st" id="s-m">Toca <b>Buscar</b>.</div>
-    </div>
-    <div class="vip">VIP</div>
-  </div>
-  <div class="ft" id="ft">Listo.</div>
-</div>
-
 <script>
 const $=i=>document.getElementById(i);
 const BR=window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.mem;
 let seq=0,cb={},busy=0,attached=false,lastT='';
+let suppress=false;                              // ← flag anti-recursión
 const st={cam:{hits:0,state:''},h:{hits:0,state:''},m:{hits:0,state:''}};
 const prev={cam:{s:0,m:0,r:0},h:{s:0,m:0,r:0},m:{s:0,m:0,r:0}};
 
@@ -87,7 +11,7 @@ const snd={on:new Audio("https://files.catbox.moe/d4cxsv.mp3"),
 snd.on.preload=snd.off.preload="auto";
 const play=o=>{const a=snd[o?"on":"off"];try{a.currentTime=0;a.play().catch(()=>{})}catch(e){}};
 
-window.done=(i,r)=>{cb[i]&&cb[i](r)};
+window.done=(i,r)=>{if(cb[i]){const f=cb[i];delete cb[i];f(r)}};
 const say=s=>$('ft').textContent=s;
 const setSt=(id,h,c)=>{const e=$(id);if(e){e.innerHTML=h;e.className='st'+(c?' '+c:'')}};
 
@@ -95,7 +19,7 @@ function call(cmd,a={},quiet=false){
   if(!BR)return Promise.reject(new Error('sin bridge'));
   return new Promise(ok=>{
     const id=++seq;
-    cb[id]=r=>{delete cb[id];ok(r)};
+    cb[id]=r=>ok(r);
     try{BR.postMessage({id,cmd,a})}
     catch(e){delete cb[id];ok({err:e.message})}
   }).then(r=>{
@@ -122,6 +46,7 @@ $('hd').onpointermove=e=>{if(!P)return;const n=performance.now();if(n-last<16)re
 $('hd').onpointerup=()=>P=null;
 $('hd').onpointercancel=()=>P=null;
 
+// Botones: creados dinámicamente
 ['cam','h','m'].forEach((k,i)=>{
   const sec=document.querySelectorAll('.sec')[i];
   [['s','Buscar'],['m','Modificar'],['r','Restaurar']].forEach(([key,txt])=>{
@@ -129,7 +54,10 @@ $('hd').onpointercancel=()=>P=null;
     const sp=document.createElement('span');sp.textContent=txt;
     const inp=document.createElement('input');inp.type='checkbox';inp.id='sw-'+k+'-'+key;
     const lb=document.createElement('label');lb.htmlFor=inp.id;
-    inp.onchange=()=>act(k,key,inp.checked);
+    inp.addEventListener('change',()=>{
+      if(suppress)return;                       // ← ignora cambios programáticos
+      act(k,key,inp.checked);
+    });
     row.append(sp,inp,lb);sec.appendChild(row);
   });
 });
@@ -137,19 +65,32 @@ $('hd').onpointercancel=()=>P=null;
 function sync(k){
   const s=st[k],p=prev[k];
   const S=$('sw-'+k+'-s'),M=$('sw-'+k+'-m'),R=$('sw-'+k+'-r');
-  const vs=s.hits>0?1:0;
-  const vm=(s.hits>0&&s.state==='modified')?1:0;
-  const vr=(s.hits>0&&s.state==='original')?1:0;
+  if(!S||!M||!R)return;
 
+  // Lógica tri-estado: solo UNO de los tres indica "estado actual"
+  const hasHits = s.hits > 0;
+  const isMod   = s.state === 'modified';
+  const isOrig  = s.state === 'original';
+
+  // search: checked = hay hits (búsqueda completada)
+  const vs = hasHits ? 1 : 0;
+  // modify: checked = estado actual es modified
+  const vm = isMod ? 1 : 0;
+  // restore: checked = estado actual es original (con hits)
+  const vr = (hasHits && isOrig) ? 1 : 0;
+
+  // Sonido solo cuando CAMBIA el estado (transición)
   if(vs&&!p.s)play(true); if(!vs&&p.s)play(false);
   if(vm&&!p.m)play(true); if(!vm&&p.m)play(false);
   if(vr&&!p.r)play(true); if(!vr&&p.r)play(false);
   p.s=vs;p.m=vm;p.r=vr;
 
-  if(!busy){S.checked=!!vs;M.checked=!!vm;R.checked=!!vr}
-  S.disabled=!!busy||!attached;
-  M.disabled=!!busy||s.hits===0;
-  R.disabled=!!busy||s.hits===0;
+  // Set con suppression para no disparar onchange
+  suppress = true;
+  S.checked = !!vs; S.disabled = !!busy||!attached;
+  M.checked = !!vm; M.disabled = !!busy||!hasHits;
+  R.checked = !!vr; R.disabled = !!busy||!hasHits;
+  suppress = false;
 }
 const syncAll=()=>['cam','h','m'].forEach(sync);
 
@@ -172,33 +113,30 @@ async function search(k){
   const sid='s-'+k;setSt(sid,'Buscando…','warn');
   st[k].hits=0;st[k].state='';
   const r=await call(k==='cam'?'camera_search':'antena_search',k==='cam'?{}:{tipo:k},true);
-  busy=0;
-  if(r.err){setSt(sid,'✗ '+r.err,'err');syncAll();return}
-  st[k].hits=r.hits||0;
-  st[k].state=(r.state==='modified')?'modified':'original';
+  if(r.err){setSt(sid,'✗ '+r.err,'err');busy=0;syncAll();return}
+  st[k].hits=r.hits||0;st[k].state=r.state||'';
   if(st[k].hits>0){
     setSt(sid,'<b>'+st[k].hits+'</b> coincidencias · <b>'+
       (st[k].state==='original'?'original':'modificado')+'</b>','ok');
     say('Listo.');
-  }else{st[k].state='';setSt(sid,'Sin coincidencias.','err')}
-  syncAll();
+  }else setSt(sid,'Sin coincidencias.','err');
+  busy=0;syncAll();
 }
 
-async function run(k,cmd,label,newState){
+async function run(k,cmd,label){
   if(busy||st[k].hits===0)return;
   busy=1;syncAll();
   const sid='s-'+k;setSt(sid,label+' '+st[k].hits+' direcciones…','warn');
   const r=await call(cmd,k==='cam'?{}:{tipo:k},true);
-  busy=0;
-  if(r.err){setSt(sid,'✗ '+r.err,'err');syncAll();return}
-  st[k].state=newState;
+  if(r.err){setSt(sid,'✗ '+r.err,'err');busy=0;syncAll();return}
+  st[k].state=r.state||st[k].state;
   setSt(sid,'<b>'+(r.ok||0)+'</b>/'+st[k].hits+' · '+label+
     (r.fail?' · '+r.fail+' fallos':''),r.fail?'err':'ok');
-  say(r.msg||'Listo.');syncAll();
+  say(r.msg||'Listo.');busy=0;syncAll();
 }
 
-const modify=k=>run(k,k==='cam'?'camera_modify':'antena_modify','Modificadas','modified');
-const restore=k=>run(k,k==='cam'?'camera_restore':'antena_restore','Restauradas','original');
+const modify=k=>run(k,k==='cam'?'camera_modify':'antena_modify','Modificadas');
+const restore=k=>run(k,k==='cam'?'camera_restore':'antena_restore','Restauradas');
 
 async function autoAttach(){
   if(!BR){say('✗ sin bridge nativo');return}
@@ -235,6 +173,4 @@ setInterval(async()=>{
   $('tg').textContent=t;
   if(t!==lastT){lastT=t;attached=false;syncAll();if(t!=='sin target')autoAttach()}
 },3000);
-</script>
-</body>
-</html>
+    </script>
