@@ -199,18 +199,14 @@ footer{
 
   <div class="tab-content on vip" id="tab-h">
     <h2><span class="ic">📡</span> Antena Hombre</h2>
-    <div class="status" id="st-h">✗ Primero buscá el patrón.</div>
-    <button class="big search" id="bHSearch" disabled>Buscar antena hombre</button>
-    <button class="big modify" id="bHModify" disabled>Modificar antena hombre</button>
-    <button class="big restore" id="bHRestore" disabled>Restaurar antena hombre</button>
+    <div class="status" id="st-h">Toca <b>Antena Hombre</b>.</div>
+    <button class="big search" id="bHSearch" disabled>Antena hombre</button>
   </div>
 
   <div class="tab-content on" id="tab-m">
     <h2><span class="ic">📡</span> Antena Mujer</h2>
-    <div class="status" id="st-m">✗ Primero buscá el patrón.</div>
-    <button class="big search" id="bMSearch" disabled>Buscar antena mujer</button>
-    <button class="big modify" id="bMModify" disabled>Modificar antena mujer</button>
-    <button class="big restore" id="bMRestore" disabled>Restaurar antena mujer</button>
+    <div class="status" id="st-m">Toca <b>Antena Mujer</b>.</div>
+    <button class="big search" id="bMSearch" disabled>Antena mujer</button>
   </div>
 </main>
 
@@ -251,35 +247,29 @@ $('hd').onpointerdown=e=>{if(!e.target.closest('button')){P=[e.screenX,e.screenY
 $('hd').onpointermove=e=>{if(P){call('drag',{x:e.screenX-P[0],y:e.screenY-P[1]},true);P=[e.screenX,e.screenY]}};
 $('hd').onpointerup=()=>P=null;
 
-document.querySelectorAll('.tab').forEach(b=>{
-  b.onclick=()=>{
-    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
-    document.querySelectorAll('.tab-content').forEach(x=>x.classList.toggle('on',x.id==='tab-'+b.dataset.tab));
-  };
-});
-
 /* ---------- SWITCHES ---------- */
 function setOn(btn,on){ if(btn) btn.classList.toggle('on', !!on); }
 
 function upd(k){
   const s=st[k];
-  const map={cam:['bCamSearch','bCamModify','bCamRestore'],h:['bHSearch','bHModify','bHRestore'],m:['bMSearch','bMModify','bMRestore']};
-  const [sId,mId,rId]=map[k];
-  const S=$(sId), M=$(mId), R=$(rId);
 
-  S.disabled = !!busy || !attached;
-  M.disabled = !!busy || s.hits===0 || s.state==='modified';
-  R.disabled = !!busy || s.hits===0 || s.state==='original';
+  if(k==='cam'){
+    const S=$('bCamSearch'), M=$('bCamModify'), R=$('bCamRestore');
+    S.disabled = !!busy || !attached;
+    M.disabled = !!busy || s.hits===0 || s.state==='modified';
+    R.disabled = !!busy || s.hits===0 || s.state==='original';
+    setOn(S, s.hits>0);
+    setOn(M, s.state==='modified');
+    setOn(R, s.restored);
+  }
 
-  /* Buscar: verde mientras haya hits encontrados (persiste) */
-  setOn(S, s.hits>0);
-
-  /* Modificar: verde si estado actual = modified */
-  setOn(M, s.state==='modified');
-
-  /* Restaurar: verde con memoria (restored), se limpia al modificar */
-  setOn(R, s.restored);
+  if(k==='h' || k==='m'){
+    const B = $(k==='h' ? 'bHSearch' : 'bMSearch');
+    B.disabled = !!busy || !attached;
+    setOn(B, s.state==='modified');
+  }
 }
+const updAll=()=>['cam','h','m'].forEach(upd);
 
 /* ---------- ATTACH ---------- */
 async function autoAttach(){
@@ -289,7 +279,7 @@ async function autoAttach(){
   if(t.includes('freefire')||t.includes('free fire')||t.includes('freefireth')||t.includes('freefiremax')){
     await call('attach',{pid:0},true);
     attached=true;say('✓ Modo interno');
-    ['cam','h','m'].forEach(upd);
+    updAll();
     return;
   }
   const r=await call('procs',{f:'free'},true);
@@ -298,97 +288,119 @@ async function autoAttach(){
     await call('attach',{pid:p.pid},true);
     attached=true;$('tg').textContent=p.name+' · '+p.pid;
     say('✓ Adjuntado a '+p.name);
-    ['cam','h','m'].forEach(upd);
+    updAll();
   } else {
     say('✗ Free Fire no encontrado');
   }
 }
 
-/* ---------- BUSCAR ---------- */
-async function search(k){
+/* ---------- BUSCAR CÁMARA ---------- */
+async function searchCam(){
   if(busy||!attached)return;
-  busy=1;['cam','h','m'].forEach(upd);
-  const stId={cam:'st-cam',h:'st-h',m:'st-m'}[k];
-  setSt(stId,'Buscando…','warn');
+  busy=1;updAll();
+  setSt('st-cam','Buscando…','warn');
 
-  let r;
-  if(k==='cam') r=await call('camera_search',{},true);
-  else r=await call('antena_search',{tipo:k},true);
-
+  const r=await call('camera_search',{},true);
   if(r.err){
-    setSt(stId,'✗ '+r.err,'err');
+    setSt('st-cam','✗ '+r.err,'err');
     play(false);
-    busy=0;['cam','h','m'].forEach(upd);
-    return;
+    busy=0;updAll();return;
   }
 
-  st[k].hits=r.hits||0;
-  st[k].state=r.state||'';
+  st.cam.hits=r.hits||0;
+  st.cam.state=r.state||'';
+  if(st.cam.hits===0 || st.cam.state==='modified') st.cam.restored=false;
 
-  /* Memoria de restauración: solo se limpia si el estado cambió a modified
-     o si ya no hay hits. Si sigue original, se mantiene el flag. */
-  if(st[k].hits===0 || st[k].state==='modified'){
-    st[k].restored=false;
-  }
-
-  if(st[k].hits>0){
-    setSt(stId,'<b>'+st[k].hits+'</b> coincidencias · <b>'+(st[k].state==='original'?'original':'modificado')+'</b>','ok');
+  if(st.cam.hits>0){
+    setSt('st-cam','<b>'+st.cam.hits+'</b> coincidencias · <b>'+(st.cam.state==='original'?'original':'modificado')+'</b>','ok');
     say('Listo.');
     play(true);
   } else {
-    setSt(stId,'Sin coincidencias.','err');
+    setSt('st-cam','Sin coincidencias.','err');
     play(false);
   }
-  busy=0;['cam','h','m'].forEach(upd);
+  busy=0;updAll();
 }
 
-/* ---------- MODIFY / RESTORE ---------- */
-async function batch(k,cmd,label,isRestore){
-  if(busy||st[k].hits===0)return;
-  busy=1;['cam','h','m'].forEach(upd);
-  const stId={cam:'st-cam',h:'st-h',m:'st-m'}[k];
-  setSt(stId,label+' '+st[k].hits+' direcciones…','warn');
+/* ---------- MODIFY / RESTORE CÁMARA ---------- */
+async function batchCam(cmd,label,isRestore){
+  if(busy||st.cam.hits===0)return;
+  busy=1;updAll();
+  setSt('st-cam',label+' '+st.cam.hits+' direcciones…','warn');
 
-  const a={};
-  if(k!=='cam') a.tipo=k;
-  const r=await call(cmd,a,true);
-
+  const r=await call(cmd,{},true);
   if(r.err){
-    setSt(stId,'✗ '+r.err,'err');
+    setSt('st-cam','✗ '+r.err,'err');
     play(false);
-    busy=0;['cam','h','m'].forEach(upd);
-    return;
+    busy=0;updAll();return;
   }
 
-  st[k].state = r.state || (isRestore ? 'original' : 'modified');
-  st[k].restored = isRestore ? true : false;
+  st.cam.state = r.state || (isRestore ? 'original' : 'modified');
+  st.cam.restored = isRestore ? true : false;
 
-  const okCount = r.ok||0;
-  const failCount = r.fail||0;
-
-  setSt(stId,'<b>'+okCount+'</b>/'+st[k].hits+' '+label.toLowerCase()+(failCount?' · '+failCount+' fallos':''),failCount?'err':'ok');
+  const okCount=r.ok||0, failCount=r.fail||0;
+  setSt('st-cam','<b>'+okCount+'</b>/'+st.cam.hits+' '+label.toLowerCase()+(failCount?' · '+failCount+' fallos':''),failCount?'err':'ok');
   say(r.msg||'Listo.');
-
-  /* Modificar = sonido ON · Restaurar = sonido OFF */
   if(okCount>0 && failCount===0) play(!isRestore);
   else play(false);
 
-  busy=0;['cam','h','m'].forEach(upd);
+  busy=0;updAll();
+}
+
+/* ---------- AUTO ANTENA (buscar + modificar) ---------- */
+async function autoAntena(k){
+  if(busy||!attached)return;
+  busy=1;updAll();
+
+  const stId = k==='h' ? 'st-h' : 'st-m';
+  setSt(stId,'Buscando…','warn');
+
+  const rs=await call('antena_search',{tipo:k},true);
+  if(rs.err){
+    setSt(stId,'✗ '+rs.err,'err');
+    play(false);
+    busy=0;updAll();return;
+  }
+
+  st[k].hits=rs.hits||0;
+  st[k].state=rs.state||'';
+  st[k].restored=false;
+
+  if(st[k].hits===0){
+    setSt(stId,'Sin coincidencias.','err');
+    play(false);
+    busy=0;updAll();return;
+  }
+
+  setSt(stId,'<b>'+st[k].hits+'</b> coincidencias · modificando…','warn');
+
+  const rm=await call('antena_modify',{tipo:k},true);
+  if(rm.err){
+    setSt(stId,'✗ '+rm.err,'err');
+    play(false);
+    busy=0;updAll();return;
+  }
+
+  st[k].state = rm.state || 'modified';
+  const okCount=rm.ok||0, failCount=rm.fail||0;
+
+  setSt(stId,'<b>'+okCount+'</b>/'+st[k].hits+' modificadas'+(failCount?' · '+failCount+' fallos':''),failCount?'err':'ok');
+  say(rm.msg||'Listo.');
+  if(okCount>0 && failCount===0) play(true);
+  else play(false);
+
+  busy=0;updAll();
 }
 
 /* ---------- BOTONES ---------- */
-$('bCamSearch').onclick=()=>search('cam');
-$('bCamModify').onclick=()=>batch('cam','camera_modify','Modificando',false);
-$('bCamRestore').onclick=()=>batch('cam','camera_restore','Restaurando',true);
+$('bCamSearch').onclick =()=>searchCam();
+$('bCamModify').onclick =()=>batchCam('camera_modify','Modificando',false);
+$('bCamRestore').onclick=()=>batchCam('camera_restore','Restaurando',true);
 
-$('bHSearch').onclick=()=>search('h');
-$('bHModify').onclick=()=>batch('h','antena_modify','Modificando',false);
-$('bHRestore').onclick=()=>batch('h','antena_restore','Restaurando',true);
+$('bHSearch').onclick=()=>autoAntena('h');
+$('bMSearch').onclick=()=>autoAntena('m');
 
-$('bMSearch').onclick=()=>search('m');
-$('bMModify').onclick=()=>batch('m','antena_modify','Modificando',false);
-$('bMRestore').onclick=()=>batch('m','antena_restore','Restaurando',true);
-
+/* ---------- POLL ---------- */
 setInterval(async()=>{
   if(busy||!attached)return;
   const info=await call('info',{},true);
