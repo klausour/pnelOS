@@ -1,78 +1,187 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Hack Panel</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font:bold 14px/1.4 Verdana,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+:root{
+  --bg:#0a0f0a;
+  --card:#0d140d;
+  --card-brd:#1c2c1c;
+  --green:#4ade80;
+  --green2:#7ef08a;
+  --red:#e04545;
+  --txt:#e8f5e8;
+  --dim:#8fa39a;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:transparent}
-#wrap{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:334px;
-max-height:86vh;display:flex;flex-direction:column;background:#000;color:#eee;
-border:1px solid #7CFC00;border-radius:22px;overflow:hidden;z-index:999;
-box-shadow:0 0 18px rgba(124,252,0,.18)}
-#wrap.min{height:40px}
-.hd{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#0a0a0a;
-border-bottom:1px solid #1d1d1d;touch-action:none}
-.hd div{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
-.hd b{display:block;font-size:15px;color:#eee}
-.hd span{font:10px Menlo,monospace;color:#7CFC00;display:block;overflow:hidden;text-overflow:ellipsis}
-.hd button{font-size:16px;color:#eee;background:none;border:0;padding:0 4px}
-.hd button:active{color:#409EFF}
-.bd{position:relative;padding:12px 12px 28px;overflow:auto;display:flex;flex-direction:column;gap:10px}
-.clock{text-align:center;font-size:11px;color:#FF0}
-.credit{text-align:center;font-size:12px;color:#7CFC00;margin-bottom:2px}
-.sec{background:#070707;border:1px solid #1a1a1a;border-radius:14px;padding:10px 11px 6px}
-.sec h3{font-size:12px;color:#7CFC00;letter-spacing:.5px;margin-bottom:8px;
-border-bottom:1px solid #161616;padding-bottom:6px}
-.st{padding:8px;background:#0d0d0d;border:1px solid #1e1e1e;border-radius:9px;
-font:11px Menlo,monospace;color:#888;text-align:center;min-height:38px;
-display:flex;align-items:center;justify-content:center;line-height:1.35;margin-bottom:6px}
-.st.ok{color:#3f0;border-color:#2a4d00;background:#081000}
-.st.err{color:#ff6b7a;border-color:#4d1a1f;background:#120809}
-.st.warn{color:#409EFF;border-color:#1d3a4d;background:#060d12}
-.row{display:flex;align-items:center;justify-content:space-between;padding:7px 1px}
-.row span{color:#ccc;font-size:13px;flex:1;margin-right:12px}
+body{
+  font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--txt);
+  -webkit-user-select:none;user-select:none;
+}
+
+#wrap{
+  position:fixed;inset:0;
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  border-radius:18px;
+  border:1px solid #22402a;
+  box-shadow:0 0 20px rgba(74,222,128,.28),0 14px 44px rgba(0,0,0,.65);
+  overflow:hidden;
+}
+
+/* ---------- HEADER ---------- */
+header#hd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 12px 8px;
+  background:linear-gradient(#0c120c,#090d09);
+  border-bottom:1px solid #182a18;
+  touch-action:none;
+}
+.hd-l{min-width:0;flex:1}
+.hd-title{
+  font-weight:800;font-size:17px;letter-spacing:.5px;
+  display:flex;align-items:center;gap:8px;
+  color:#f2fff2;
+}
+.hd-sub{
+  font:12px Menlo,monospace;color:var(--green);margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.hd-r{display:flex;align-items:center;gap:4px}
+#ck{font:10px Menlo,monospace;color:#6f8a76;margin-right:4px}
+header button{
+  background:transparent;border:0;color:#dfe;
+  font:700 18px/1 -apple-system;padding:6px 8px;border-radius:8px;
+}
+header button:active{background:#1a2a1a}
+
+/* ---------- CONTENT ---------- */
+main{
+  flex:1;
+  overflow-y:auto;overflow-x:hidden;
+  padding:10px 10px 6px;
+  display:flex;flex-direction:column;gap:12px;
+  scrollbar-width:none;
+}
+main::-webkit-scrollbar{display:none}
+
+.sec{
+  position:relative;
+  background:var(--card);
+  border:1px solid var(--card-brd);
+  border-radius:14px;
+  padding:12px 12px 6px;
+}
+.sec h2{
+  font-size:12.5px;font-weight:800;letter-spacing:1.2px;
+  color:var(--green2);
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:10px;text-transform:uppercase;
+}
+.sec h2 .ic{font-size:15px}
+
+.st{
+  border:1px solid #243824;
+  border-radius:10px;
+  background:#0a100a;
+  padding:10px 8px;
+  text-align:center;
+  font:12px Menlo,monospace;
+  color:#9ab0a2;
+  line-height:1.45;
+  margin-bottom:6px;
+}
+.st.ok{border-color:#2e6b36;color:#7ef08a;background:#0c160c}
+.st.err{border-color:#6b2c2c;color:#ff8080;background:#160c0c}
+.st.warn{border-color:#6b5a2c;color:#f0d27c;background:#16120c}
+
+/* ---------- SWITCH ROWS ---------- */
+.row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 4px;
+}
+.row span{font-weight:700;font-size:15px;color:#eef7ee}
 .row input{display:none}
-.row label{width:44px;height:26px;border-radius:13px;background:#f00;position:relative;
-flex:none;transition:background .18s,box-shadow .18s;cursor:pointer}
-.row label::before{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;
-border-radius:50%;background:#fff;transition:left .18s}
-.row input:checked+label{background:#3f0;box-shadow:0 0 10px rgba(51,255,0,.5)}
-.row input:checked+label::before{left:24px}
-.row input:disabled+label{opacity:.28;box-shadow:none}
-.ft{padding:5px 12px;font:10px Menlo,monospace;color:#7CFC00;border-top:1px solid #1d1d1d;
-white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:22px}
-.vip{position:absolute;bottom:12px;right:-26px;background:gold;color:#000;font-size:10px;
-padding:2px 30px;transform:rotate(-45deg)}
+.row label{
+  position:relative;flex:0 0 auto;
+  width:52px;height:29px;border-radius:15px;
+  background:var(--red);
+  transition:background .18s;
+  cursor:pointer;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
+}
+.row label::after{
+  content:"";position:absolute;top:3px;left:3px;
+  width:23px;height:23px;border-radius:50%;
+  background:#fff;
+  transition:transform .18s;
+  box-shadow:0 1px 3px rgba(0,0,0,.45);
+}
+.row input:checked + label{background:var(--green)}
+.row input:checked + label::after{transform:translateX(23px)}
+.row input:disabled + label{opacity:.4}
+
+/* ---------- VIP RIBBON ---------- */
+.sec.vip::after{
+  content:"VIP";
+  position:absolute;
+  right:-10px;bottom:16px;
+  transform:rotate(-45deg);
+  background:#ffd93b;color:#111;
+  font-weight:800;font-size:11px;letter-spacing:.5px;
+  padding:3px 30px;
+  box-shadow:0 2px 6px rgba(0,0,0,.5);
+  pointer-events:none;
+}
+
+/* ---------- FOOTER ---------- */
+footer#ft{
+  padding:6px 12px 9px;
+  font:11.5px Menlo,monospace;
+  color:var(--green);
+  border-top:1px solid #182a18;
+  background:#090d09;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
 </style>
 </head>
 <body>
 
 <div id="wrap">
-  <div class="hd" id="hd">
-    <div><b>亗 Hack Panel 亗</b><span id="tg">conectando…</span></div>
-    <button id="mn">–</button><button id="cl">✕</button>
-  </div>
-  <div class="bd">
-    <div class="clock" id="ck"></div>
-    <div class="credit">ミ★Youtube:Klausour★彡</div>
+  <header id="hd">
+    <div class="hd-l">
+      <div class="hd-title">▤ Hack Panel ▤</div>
+      <div class="hd-sub" id="tg">conectando…</div>
+    </div>
+    <div class="hd-r">
+      <span id="ck"></span>
+      <button id="mn">–</button>
+      <button id="cl">✕</button>
+    </div>
+  </header>
 
-    <div class="sec">
-      <h3>📷 CÁMARA</h3>
+  <main>
+    <section class="sec">
+      <h2><span class="ic">📷</span> Cámara</h2>
       <div class="st" id="s-cam">Toca <b>Buscar</b>.</div>
-    </div>
-    <div class="sec">
-      <h3>📡 ANTENA HOMBRE</h3>
-      <div class="st" id="s-h">Toca <b>Buscar</b>.</div>
-    </div>
-    <div class="sec">
-      <h3>📡 ANTENA MUJER</h3>
-      <div class="st" id="s-m">Toca <b>Buscar</b>.</div>
-    </div>
-    <div class="vip">VIP</div>
-  </div>
-  <div class="ft" id="ft">Listo.</div>
+    </section>
+
+    <section class="sec vip">
+      <h2><span class="ic">📡</span> Antena Hombre</h2>
+      <div class="st" id="s-h">✗ Primero buscá el patrón.</div>
+    </section>
+
+    <section class="sec">
+      <h2><span class="ic">📡</span> Antena Mujer</h2>
+      <div class="st" id="s-m">✗ Primero buscá el patrón.</div>
+    </section>
+  </main>
+
+  <footer id="ft">Listo.</footer>
 </div>
 
 <script>
@@ -81,50 +190,71 @@ const BR=window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.mem;
 let seq=0,cb={},busy=0,attached=false,lastT='';
 let suppress=false;
 const st={cam:{hits:0,state:''},h:{hits:0,state:''},m:{hits:0,state:''}};
-const prev={cam:{s:0,m:0,r:0},h:{s:0,m:0,r:0},m:{s:0,m:0,r:0}};
 
-const snd={on:new Audio("https://files.catbox.moe/d4cxsv.mp3"),
-           off:new Audio("https://files.catbox.moe/mgr2ub.mp3")};
+/* ---------- SONIDOS ---------- */
+const snd={
+  on:new Audio("https://files.catbox.moe/d4cxsv.mp3"),
+  off:new Audio("https://files.catbox.moe/mg2ub.mp3")
+};
+/* fix: URL original off era mgr2ub.mp3 */
+snd.off.src="https://files.catbox.moe/mgr2ub.mp3";
 snd.on.preload=snd.off.preload="auto";
 const play=o=>{const a=snd[o?"on":"off"];try{a.currentTime=0;a.play().catch(()=>{})}catch(e){}};
 
+/* ---------- BRIDGE ---------- */
 window.done=(i,r)=>{if(cb[i]){const f=cb[i];delete cb[i];f(r)}};
-const say=s=>$('ft').textContent=s;
+const say=s=>{const e=$('ft');if(e)e.textContent=s};
 const setSt=(id,h,c)=>{const e=$(id);if(e){e.innerHTML=h;e.className='st'+(c?' '+c:'')}};
 
-function call(cmd,a={},quiet=false){
+function call(cmd,a={},quiet=false,timeoutMs=15000){
   if(!BR)return Promise.reject(new Error('sin bridge'));
   return new Promise(ok=>{
     const id=++seq;
-    cb[id]=r=>ok(r);
+    const timer=setTimeout(()=>{
+      if(cb[id]){delete cb[id];ok({err:'timeout '+timeoutMs+'ms'})}
+    },timeoutMs);
+    cb[id]=r=>{clearTimeout(timer);ok(r)};
     try{BR.postMessage({id,cmd,a})}
-    catch(e){delete cb[id];ok({err:e.message})}
+    catch(e){clearTimeout(timer);delete cb[id];ok({err:e.message})}
   }).then(r=>{
     if(!quiet){if(r.msg)say(r.msg);if(r.err)say('✗ '+r.err)}
     return r;
   });
 }
 
+/* ---------- RELOJ ---------- */
 function tick(){
   const d=new Date(),p=n=>n<10?'0'+n:n;
-  $('ck').textContent=p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+
-    ' 🕰 '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+  const ck=$('ck');
+  if(ck)ck.textContent='🕰 '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
 }
 tick();setInterval(tick,1000);
 
+/* ---------- HEADER BOTONES / DRAG ---------- */
 $('cl').onclick=()=>call('close');
 $('mn').onclick=()=>call('min');
 
 let P=null,last=0;
-$('hd').onpointerdown=e=>{if(e.target.closest('button'))return;
-  P=[e.screenX,e.screenY];$('hd').setPointerCapture(e.pointerId)};
-$('hd').onpointermove=e=>{if(!P)return;const n=performance.now();if(n-last<16)return;last=n;
-  call('drag',{x:e.screenX-P[0],y:e.screenY-P[1]},true);P=[e.screenX,e.screenY]};
+$('hd').onpointerdown=e=>{
+  if(e.target.closest('button'))return;
+  P=[e.screenX,e.screenY];
+  $('hd').setPointerCapture(e.pointerId);
+};
+$('hd').onpointermove=e=>{
+  if(!P)return;
+  const n=performance.now();
+  if(n-last<16)return;
+  last=n;
+  call('drag',{x:e.screenX-P[0],y:e.screenY-P[1]},true);
+  P=[e.screenX,e.screenY];
+};
 $('hd').onpointerup=()=>P=null;
 $('hd').onpointercancel=()=>P=null;
 
+/* ---------- CREAR SWITCHES ---------- */
 ['cam','h','m'].forEach((k,i)=>{
   const sec=document.querySelectorAll('.sec')[i];
+  if(!sec)return;
   [['s','Buscar'],['m','Modificar'],['r','Restaurar']].forEach(([key,txt])=>{
     const row=document.createElement('div');row.className='row';
     const sp=document.createElement('span');sp.textContent=txt;
@@ -132,116 +262,160 @@ $('hd').onpointercancel=()=>P=null;
     const lb=document.createElement('label');lb.htmlFor=inp.id;
     inp.addEventListener('change',()=>{
       if(suppress)return;
-      act(k,key,inp.checked);
+      act(k,key);
     });
-    row.append(sp,inp,lb);sec.appendChild(row);
+    row.append(sp,inp,lb);
+    sec.appendChild(row);
   });
 });
 
+/* ---------- SYNC ESTADOS ---------- */
 function sync(k){
-  const s=st[k],p=prev[k];
+  const s=st[k];
   const S=$('sw-'+k+'-s'),M=$('sw-'+k+'-m'),R=$('sw-'+k+'-r');
   if(!S||!M||!R)return;
+  const hasHits=s.hits>0;
+  const isMod=s.state==='modified';
 
-  const hasHits = s.hits > 0;
-  const isMod   = s.state === 'modified';
-  const isOrig  = s.state === 'original';
-
-  const vs = hasHits ? 1 : 0;
-  const vm = isMod ? 1 : 0;
-  const vr = (hasHits && isOrig) ? 1 : 0;
-
-  if(vs&&!p.s)play(true); if(!vs&&p.s)play(false);
-  if(vm&&!p.m)play(true); if(!vm&&p.m)play(false);
-  if(vr&&!p.r)play(true); if(!vr&&p.r)play(false);
-  p.s=vs;p.m=vm;p.r=vr;
-
-  suppress = true;
-  S.checked = !!vs; S.disabled = !!busy||!attached;
-  M.checked = !!vm; M.disabled = !!busy||!hasHits;
-  R.checked = !!vr; R.disabled = !!busy||!hasHits;
-  suppress = false;
+  suppress=true;
+  S.checked=false; S.disabled=!!busy||!attached;
+  M.checked=false; M.disabled=!!busy||!attached||!hasHits||isMod;
+  R.checked=false; R.disabled=!!busy||!attached||!hasHits||!isMod;
+  suppress=false;
 }
 const syncAll=()=>['cam','h','m'].forEach(sync);
 
-function act(k,key,on){
-  if(busy||!attached)return;
-  if(key==='s'){ on?search(k):clear(k); return }
-  if(key==='m'){ on?modify(k):restore(k); return }
-  if(key==='r'){ on?restore(k):modify(k) }
+function act(k,key){
+  if(busy||!attached){syncAll();return}
+  if(key==='s'){search(k);return}
+  if(key==='m'){modify(k);return}
+  if(key==='r'){restore(k);return}
 }
 
-function clear(k){
-  st[k].hits=0;st[k].state='';
-  setSt('s-'+k,'Toca <b>Buscar</b>.','');
-  say('Limpio.');syncAll();
-}
-
+/* ---------- ACCIONES ---------- */
 async function search(k){
   if(busy||!attached)return;
   busy=1;syncAll();
-  const sid='s-'+k;setSt(sid,'Buscando…','warn');
+  const sid='s-'+k;
+  setSt(sid,'Buscando…','warn');
   st[k].hits=0;st[k].state='';
-  const r=await call(k==='cam'?'camera_search':'antena_search',k==='cam'?{}:{tipo:k},true);
-  if(r.err){setSt(sid,'✗ '+r.err,'err');busy=0;syncAll();return}
-  st[k].hits=r.hits||0;st[k].state=r.state||'';
+
+  const r=await call(
+    k==='cam'?'camera_search':'antena_search',
+    k==='cam'?{}:{tipo:k},
+    true
+  );
+
+  if(r.err){
+    setSt(sid,'✗ '+r.err,'err');
+    busy=0;syncAll();return;
+  }
+
+  st[k].hits=r.hits||0;
+  st[k].state=r.state||'';
+
   if(st[k].hits>0){
     setSt(sid,'<b>'+st[k].hits+'</b> coincidencias · <b>'+
       (st[k].state==='original'?'original':'modificado')+'</b>','ok');
     say('Listo.');
-  }else setSt(sid,'Sin coincidencias.','err');
+    play(true);
+  }else{
+    setSt(sid,'Sin coincidencias.','err');
+    play(false);
+  }
   busy=0;syncAll();
 }
 
-async function run(k,cmd,label){
+async function run(k,cmd,label,isRestore){
   if(busy||st[k].hits===0)return;
   busy=1;syncAll();
-  const sid='s-'+k;setSt(sid,label+' '+st[k].hits+' direcciones…','warn');
+  const sid='s-'+k;
+  setSt(sid,label+' '+st[k].hits+' direcciones…','warn');
+
   const r=await call(cmd,k==='cam'?{}:{tipo:k},true);
-  if(r.err){setSt(sid,'✗ '+r.err,'err');busy=0;syncAll();return}
+
+  if(r.err){
+    setSt(sid,'✗ '+r.err,'err');
+    busy=0;syncAll();return;
+  }
+
   st[k].state=r.state||st[k].state;
   setSt(sid,'<b>'+(r.ok||0)+'</b>/'+st[k].hits+' · '+label+
     (r.fail?' · '+r.fail+' fallos':''),r.fail?'err':'ok');
-  say(r.msg||'Listo.');busy=0;syncAll();
+  say(r.msg||'Listo.');
+  play(!isRestore);
+  busy=0;syncAll();
 }
 
-const modify=k=>run(k,k==='cam'?'camera_modify':'antena_modify','Modificadas');
-const restore=k=>run(k,k==='cam'?'camera_restore':'antena_restore','Restauradas');
+const modify=k=>run(k,k==='cam'?'camera_modify':'antena_modify','Modificadas',false);
+const restore=k=>run(k,k==='cam'?'camera_restore':'antena_restore','Restauradas',true);
 
+/* ---------- ATTACH ---------- */
 async function autoAttach(){
   if(!BR){say('✗ sin bridge nativo');return}
   const info=await call('info',{},true);
   const t=info.target||'sin target';
+  lastT=t;
   $('tg').textContent=t;
+
   if(/freefire|free fire|freefireth|freefiremax/.test(t.toLowerCase())){
     const r=await call('attach',{pid:0},true);
     if(r.err){say('✗ attach: '+r.err);return}
-    attached=true;say('✓ Modo interno');syncAll();return;
+    attached=true;
+    say('✓ Modo interno');
+    syncAll();
+    return;
   }
+
   const p=await call('procs',{f:'free'},true);
   if(p.rows&&p.rows.length===1){
     const x=p.rows[0];
     const r=await call('attach',{pid:x.pid},true);
     if(r.err){say('✗ attach: '+r.err);return}
-    attached=true;$('tg').textContent=x.name+' · '+x.pid;
-    say('✓ Adjuntado a '+x.name);syncAll();
-  }else say('✗ Free Fire no encontrado');
+    attached=true;
+    $('tg').textContent=x.name+' · '+x.pid;
+    say('✓ Adjuntado a '+x.name);
+    syncAll();
+  }else{
+    say('✗ Free Fire no encontrado');
+  }
 }
 
-if(typeof setWindowRect==='function')setWindowRect("calc(50% - 167px)","calc(50% - 250px)",334,500);
-if(typeof setButtonAction==='function')setButtonAction(()=>{
-  const w=$('wrap');
-  if(w.style.display==='none'){w.style.display='flex';if(typeof setWindowTouch==='function')setWindowTouch(true)}
-  else{w.style.display='none';if(typeof setWindowTouch==='function')setWindowTouch(false)}
-});
+/* ---------- NATIVE HOOKS ---------- */
+if(typeof setWindowRect==='function')
+  setWindowRect("calc(50% - 167px)","calc(50% - 250px)",334,500);
 
+if(typeof setButtonAction==='function')
+  setButtonAction(()=>{
+    const w=$('wrap');
+    if(w.style.display==='none'){
+      w.style.display='flex';
+      if(typeof setWindowTouch==='function')setWindowTouch(true);
+    }else{
+      w.style.display='none';
+      if(typeof setWindowTouch==='function')setWindowTouch(false);
+    }
+  });
+
+/* ---------- ARRANQUE ---------- */
 autoAttach();
+
 setInterval(async()=>{
   if(busy||!BR)return;
   const info=await call('info',{},true);
   const t=info.target||'sin target';
   $('tg').textContent=t;
-  if(t!==lastT){lastT=t;attached=false;syncAll();if(t!=='sin target')autoAttach()}
+
+  if(t!==lastT){
+    lastT=t;
+    attached=false;
+    ['cam','h','m'].forEach(k=>{
+      st[k]={hits:0,state:''};
+      setSt('s-'+k,'Toca <b>Buscar</b>.','');
+    });
+    syncAll();
+    if(t!=='sin target')autoAttach();
+  }
 },3000);
 </script>
 </body>
