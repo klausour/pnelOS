@@ -126,9 +126,9 @@ main::-webkit-scrollbar{display:none}
   font:700 15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   text-align:left;
   letter-spacing:.2px;
-  transition:color .15s,opacity .15s;
+  transition:color .15s;
 }
-.big:disabled{opacity:.4}
+.big:disabled{opacity:.35}
 
 /* track OFF */
 .big::after{
@@ -220,12 +220,10 @@ footer{
 <script>
 const $=i=>document.getElementById(i);
 let seq=0,cb={},busy=0,attached=false;
-
-/* flags independientes por sección */
 const st={
-  cam:{hits:0,searched:false,modified:false,restored:false},
-  h:{hits:0,searched:false,modified:false,restored:false},
-  m:{hits:0,searched:false,modified:false,restored:false}
+  cam:{hits:0,state:'',restored:false},
+  h:{hits:0,state:'',restored:false},
+  m:{hits:0,state:'',restored:false}
 };
 
 /* ---------- SONIDOS ---------- */
@@ -270,12 +268,17 @@ function upd(k){
   const S=$(sId), M=$(mId), R=$(rId);
 
   S.disabled = !!busy || !attached;
-  M.disabled = !!busy || !s.searched || s.modified;
-  R.disabled = !!busy || !s.searched || !s.modified;
+  M.disabled = !!busy || s.hits===0 || s.state==='modified';
+  R.disabled = !!busy || s.hits===0 || s.state==='original';
 
-  setOn(S, s.searched);   // Buscar: queda verde si encontró y no se borra al modificar/restaurar
-  setOn(M, s.modified);   // Modificar: verde si está modificado
-  setOn(R, s.restored);   // Restaurar: verde si está restaurado
+  /* Buscar: verde mientras haya hits encontrados (persiste) */
+  setOn(S, s.hits>0);
+
+  /* Modificar: verde si estado actual = modified */
+  setOn(M, s.state==='modified');
+
+  /* Restaurar: verde con memoria (restored), se limpia al modificar */
+  setOn(R, s.restored);
 }
 
 /* ---------- ATTACH ---------- */
@@ -320,22 +323,16 @@ async function search(k){
   }
 
   st[k].hits=r.hits||0;
-  st[k].searched = st[k].hits>0;
+  st[k].state=r.state||'';
 
-  /* NO se olvida la memoria de restauración:
-     solo se ajusta modified según el estado nativo,
-     restored se conserva si ya se había restaurado */
-  const nativeState = r.state || '';
-  if(nativeState==='modified'){
-    st[k].modified = true;
-    st[k].restored = false;
-  }else if(nativeState==='original'){
-    st[k].modified = false;
-    // si ya estaba restored=true, se respeta
+  /* Memoria de restauración: solo se limpia si el estado cambió a modified
+     o si ya no hay hits. Si sigue original, se mantiene el flag. */
+  if(st[k].hits===0 || st[k].state==='modified'){
+    st[k].restored=false;
   }
 
   if(st[k].hits>0){
-    setSt(stId,'<b>'+st[k].hits+'</b> coincidencias · <b>'+(nativeState==='original'?'original':'modificado')+'</b>','ok');
+    setSt(stId,'<b>'+st[k].hits+'</b> coincidencias · <b>'+(st[k].state==='original'?'original':'modificado')+'</b>','ok');
     say('Listo.');
     play(true);
   } else {
@@ -363,23 +360,16 @@ async function batch(k,cmd,label,isRestore){
     return;
   }
 
+  st[k].state = r.state || (isRestore ? 'original' : 'modified');
+  st[k].restored = isRestore ? true : false;
+
   const okCount = r.ok||0;
   const failCount = r.fail||0;
-
-  if(okCount>0 && failCount===0){
-    if(isRestore){
-      st[k].restored = true;
-      st[k].modified = false;
-    }else{
-      st[k].modified = true;
-      st[k].restored = false;
-    }
-  }
 
   setSt(stId,'<b>'+okCount+'</b>/'+st[k].hits+' '+label.toLowerCase()+(failCount?' · '+failCount+' fallos':''),failCount?'err':'ok');
   say(r.msg||'Listo.');
 
-  /* Modificar -> sonido ON · Restaurar -> sonido OFF */
+  /* Modificar = sonido ON · Restaurar = sonido OFF */
   if(okCount>0 && failCount===0) play(!isRestore);
   else play(false);
 
