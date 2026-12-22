@@ -8,7 +8,7 @@
 *{margin:0;padding:0;box-sizing:border-box;font:bold 14px/1.4 Verdana,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{height:100%;overflow:hidden;background:transparent}
 #wrap{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:334px;
-max-height:92vh;display:flex;flex-direction:column;background:#000;color:#eee;
+max-height:86vh;display:flex;flex-direction:column;background:#000;color:#eee;
 border:1px solid #7CFC00;border-radius:22px;overflow:hidden;z-index:999;
 box-shadow:0 0 18px rgba(124,252,0,.18)}
 #wrap.min{height:40px}
@@ -19,7 +19,7 @@ border-bottom:1px solid #1d1d1d;touch-action:none}
 .hd span{font:10px Menlo,monospace;color:#7CFC00;display:block;overflow:hidden;text-overflow:ellipsis}
 .hd button{font-size:16px;color:#eee;background:none;border:0;padding:0 4px}
 .hd button:active{color:#409EFF}
-.bd{position:relative;padding:12px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.bd{position:relative;padding:12px 12px 28px;overflow:auto;display:flex;flex-direction:column;gap:10px}
 .clock{text-align:center;font-size:11px;color:#FF0}
 .credit{text-align:center;font-size:12px;color:#7CFC00;margin-bottom:2px}
 .sec{background:#070707;border:1px solid #1a1a1a;border-radius:14px;padding:10px 11px 6px}
@@ -82,6 +82,11 @@ let seq=0,cb={},busy=0,attached=false,lastT='';
 const st={cam:{hits:0,state:''},h:{hits:0,state:''},m:{hits:0,state:''}};
 const prev={cam:{s:0,m:0,r:0},h:{s:0,m:0,r:0},m:{s:0,m:0,r:0}};
 
+const TO={info:8000,drag:4000,close:4000,min:4000,attach:20000,procs:15000,
+  camera_search:120000,antena_search:120000,
+  camera_modify:60000,antena_modify:60000,
+  camera_restore:60000,antena_restore:60000};
+
 const snd={on:new Audio("https://files.catbox.moe/d4cxsv.mp3"),
            off:new Audio("https://files.catbox.moe/mgr2ub.mp3")};
 snd.on.preload=snd.off.preload="auto";
@@ -95,7 +100,7 @@ function call(cmd,a={},quiet=false){
   if(!BR)return Promise.reject(new Error('sin bridge'));
   return new Promise((ok,ko)=>{
     const id=++seq;
-    const to=setTimeout(()=>{delete cb[id];ko(new Error('timeout '+cmd))},8000);
+    const to=setTimeout(()=>{delete cb[id];ko(new Error('timeout '+cmd))},TO[cmd]||15000);
     cb[id]=r=>{clearTimeout(to);delete cb[id];ok(r)};
     try{BR.postMessage({id,cmd,a})}catch(e){clearTimeout(to);delete cb[id];ko(e)}
   }).then(r=>{
@@ -122,8 +127,8 @@ $('hd').onpointermove=e=>{if(!P)return;const n=performance.now();if(n-last<16)re
 $('hd').onpointerup=()=>P=null;
 $('hd').onpointercancel=()=>P=null;
 
-['cam','h','m'].forEach(k=>{
-  const sec=document.querySelectorAll('.sec')[['cam','h','m'].indexOf(k)];
+['cam','h','m'].forEach((k,i)=>{
+  const sec=document.querySelectorAll('.sec')[i];
   [['s','Buscar'],['m','Modificar'],['r','Restaurar']].forEach(([key,txt])=>{
     const row=document.createElement('div');row.className='row';
     const sp=document.createElement('span');sp.textContent=txt;
@@ -219,7 +224,7 @@ async function autoAttach(){
   }else say('✗ Free Fire no encontrado');
 }
 
-if(typeof setWindowRect==='function')setWindowRect("calc(50% - 167px)","calc(50% - 270px)",334,540);
+if(typeof setWindowRect==='function')setWindowRect("calc(50% - 167px)","calc(50% - 250px)",334,500);
 if(typeof setButtonAction==='function')setButtonAction(()=>{
   const w=$('wrap');
   if(w.style.display==='none'){w.style.display='flex';if(typeof setWindowTouch==='function')setWindowTouch(true)}
