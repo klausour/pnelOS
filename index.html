@@ -194,6 +194,12 @@ footer{
     <div class="status" id="st-g">Toca <b>Glitch Fire</b>.</div>
     <button class="big search" id="bGSearch" disabled>Glitch Fire</button>
   </div>
+
+  <div class="tab-content on" id="tab-a">
+    <h2><span class="ic">🎯</span> Aim Asistente</h2>
+    <div class="status" id="st-a">Toca <b>Aim Asistente</b>.</div>
+    <button class="big search" id="bASearch" disabled>Aim Asistente</button>
+  </div>
 </main>
 
 <footer id="ft">Listo.</footer>
@@ -206,7 +212,8 @@ const st={
   cam:{hits:0,state:'',restored:false},
   h:{hits:0,state:'',restored:false},
   m:{hits:0,state:'',restored:false},
-  g:{hits:0,state:'',restored:false}
+  g:{hits:0,state:'',restored:false},
+  a:{hits:0,state:'',restored:false}
 };
 
 /* ---------- SONIDOS ---------- */
@@ -241,7 +248,8 @@ const MAP={
   cam:['bCamSearch','bCamModify','bCamRestore'],
   h:['bHSearch'],
   m:['bMSearch'],
-  g:['bGSearch']
+  g:['bGSearch'],
+  a:['bASearch']
 };
 
 function upd(k){
@@ -265,7 +273,7 @@ function upd(k){
   B.disabled = !!busy || !attached;
   setOn(B, s.state==='modified');
 }
-const updAll=()=>['cam','h','m','g'].forEach(upd);
+const updAll=()=>['cam','h','m','g','a'].forEach(upd);
 
 /* ---------- ATTACH ---------- */
 async function autoAttach(){
@@ -343,12 +351,12 @@ async function batchCam(cmd,label,isRestore){
   busy=0;updAll();
 }
 
-/* ---------- AUTO ANTENA / GLITCH (buscar + modificar por tipo) ---------- */
+/* ---------- AUTO TIPO (h / m / g / a) ---------- */
 async function autoTipo(k){
   if(busy||!attached)return;
   busy=1;updAll();
 
-  const stId = k==='h' ? 'st-h' : (k==='m' ? 'st-m' : 'st-g');
+  const stId = k==='h' ? 'st-h' : (k==='m' ? 'st-m' : (k==='g' ? 'st-g' : 'st-a'));
   setSt(stId,'Buscando…','warn');
 
   const rs=await call('antena_search',{tipo:k},true);
@@ -396,6 +404,7 @@ $('bCamRestore').onclick=()=>batchCam('camera_restore','Restaurando',true);
 $('bHSearch').onclick=()=>autoTipo('h');
 $('bMSearch').onclick=()=>autoTipo('m');
 $('bGSearch').onclick=()=>autoTipo('g');
+$('bASearch').onclick=()=>autoTipo('a');
 
 /* ---------- POLL ---------- */
 setInterval(async()=>{
