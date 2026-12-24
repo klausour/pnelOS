@@ -20,7 +20,6 @@ body{
   color:var(--t);
   -webkit-user-select:none;user-select:none;
 }
-
 #wrap{
   position:fixed;inset:0;
   display:flex;flex-direction:column;
@@ -30,8 +29,6 @@ body{
   box-shadow:0 0 18px rgba(74,222,128,.25),0 12px 40px rgba(0,0,0,.65);
   overflow:hidden;
 }
-
-/* ---------- HEADER ---------- */
 header{
   display:flex;gap:8px;align-items:center;
   padding:10px 12px 8px;
@@ -61,8 +58,6 @@ header button{
   padding:6px 8px;
 }
 header button:active{background:#1a2a1a}
-
-/* ---------- MAIN ---------- */
 main{
   flex:1;
   overflow-y:auto;overflow-x:hidden;
@@ -71,7 +66,6 @@ main{
   scrollbar-width:none;
 }
 main::-webkit-scrollbar{display:none}
-
 .tab-content{
   display:none;
   position:relative;
@@ -83,7 +77,6 @@ main::-webkit-scrollbar{display:none}
   padding:12px 12px 6px;
 }
 .tab-content.on{display:flex}
-
 .tab-content h2{
   font:800 12.5px -apple-system,sans-serif;
   letter-spacing:1.2px;
@@ -93,8 +86,6 @@ main::-webkit-scrollbar{display:none}
   margin-bottom:10px;
 }
 .tab-content h2 .ic{font-size:15px;letter-spacing:0}
-
-/* ---------- STATUS ---------- */
 .status{
   border:1px solid #243824;
   border-radius:10px;
@@ -111,8 +102,6 @@ main::-webkit-scrollbar{display:none}
 .status.ok{border-color:#2e6b36;color:#7ef08a;background:#0c160c}
 .status.err{border-color:#6b2c2c;color:#ff8a8a;background:#160c0c}
 .status.warn{border-color:#6b5a2c;color:#f0d27c;background:#16120c}
-
-/* ---------- BOTONES = SWITCH ROWS ---------- */
 .big{
   position:relative;
   display:flex;align-items:center;
@@ -129,8 +118,6 @@ main::-webkit-scrollbar{display:none}
   transition:color .15s;
 }
 .big:disabled{opacity:.35}
-
-/* track OFF */
 .big::after{
   content:"";
   position:absolute;right:0;top:50%;
@@ -141,7 +128,6 @@ main::-webkit-scrollbar{display:none}
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
   transition:background .15s;
 }
-/* knob OFF */
 .big::before{
   content:"";
   position:absolute;
@@ -155,12 +141,8 @@ main::-webkit-scrollbar{display:none}
   z-index:1;
   transition:right .15s,background .15s;
 }
-
-/* ON */
 .big.on::after{background:var(--a)}
 .big.on::before{right:3px;background:#fff}
-
-/* ---------- VIP RIBBON ---------- */
 .tab-content.vip::after{
   content:"VIP";
   position:absolute;
@@ -173,8 +155,6 @@ main::-webkit-scrollbar{display:none}
   box-shadow:0 2px 6px rgba(0,0,0,.5);
   pointer-events:none;
 }
-
-/* ---------- FOOTER ---------- */
 footer{
   padding:6px 12px 9px;
   font:11.5px Menlo,monospace;
@@ -209,10 +189,10 @@ footer{
     <button class="big search" id="bMSearch" disabled>Antena mujer</button>
   </div>
 
-  <div class="tab-content on" id="tab-glitch">
+  <div class="tab-content on" id="tab-g">
     <h2><span class="ic">🔥</span> Glitch Fire</h2>
-    <div class="status" id="st-glitch">Toca <b>Glitch Fire</b>.</div>
-    <button class="big search" id="bGlitchSearch" disabled>Glitch Fire</button>
+    <div class="status" id="st-g">Toca <b>Glitch Fire</b>.</div>
+    <button class="big search" id="bGSearch" disabled>Glitch Fire</button>
   </div>
 </main>
 
@@ -257,6 +237,13 @@ $('hd').onpointerup=()=>P=null;
 /* ---------- SWITCHES ---------- */
 function setOn(btn,on){ if(btn) btn.classList.toggle('on', !!on); }
 
+const MAP={
+  cam:['bCamSearch','bCamModify','bCamRestore'],
+  h:['bHSearch'],
+  m:['bMSearch'],
+  g:['bGSearch']
+};
+
 function upd(k){
   const s=st[k];
 
@@ -268,11 +255,15 @@ function upd(k){
     setOn(S, s.hits>0);
     setOn(M, s.state==='modified');
     setOn(R, s.restored);
+    return;
   }
 
-  if(k==='h') setOn($('bHSearch'), s.state==='modified'), $('bHSearch').disabled = !!busy || !attached;
-  if(k==='m') setOn($('bMSearch'), s.state==='modified'), $('bMSearch').disabled = !!busy || !attached;
-  if(k==='g') setOn($('bGlitchSearch'), s.state==='modified'), $('bGlitchSearch').disabled = !!busy || !attached;
+  const btnId = MAP[k] ? MAP[k][0] : null;
+  if(!btnId) return;
+  const B=$(btnId);
+  if(!B) return;
+  B.disabled = !!busy || !attached;
+  setOn(B, s.state==='modified');
 }
 const updAll=()=>['cam','h','m','g'].forEach(upd);
 
@@ -353,11 +344,11 @@ async function batchCam(cmd,label,isRestore){
 }
 
 /* ---------- AUTO ANTENA / GLITCH (buscar + modificar por tipo) ---------- */
-async function autoAntena(k){
+async function autoTipo(k){
   if(busy||!attached)return;
   busy=1;updAll();
 
-  const stId = k==='h' ? 'st-h' : (k==='m' ? 'st-m' : 'st-glitch');
+  const stId = k==='h' ? 'st-h' : (k==='m' ? 'st-m' : 'st-g');
   setSt(stId,'Buscando…','warn');
 
   const rs=await call('antena_search',{tipo:k},true);
@@ -402,9 +393,9 @@ $('bCamSearch').onclick =()=>searchCam();
 $('bCamModify').onclick =()=>batchCam('camera_modify','Modificando',false);
 $('bCamRestore').onclick=()=>batchCam('camera_restore','Restaurando',true);
 
-$('bHSearch').onclick=()=>autoAntena('h');
-$('bMSearch').onclick=()=>autoAntena('m');
-$('bGlitchSearch').onclick=()=>autoAntena('g');
+$('bHSearch').onclick=()=>autoTipo('h');
+$('bMSearch').onclick=()=>autoTipo('m');
+$('bGSearch').onclick=()=>autoTipo('g');
 
 /* ---------- POLL ---------- */
 setInterval(async()=>{
