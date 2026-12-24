@@ -226,7 +226,7 @@ const st={
   cam:{hits:0,state:'',restored:false},
   h:{hits:0,state:'',restored:false},
   m:{hits:0,state:'',restored:false},
-  glitch:{hits:0,state:'',restored:false}
+  g:{hits:0,state:'',restored:false}
 };
 
 /* ---------- SONIDOS ---------- */
@@ -270,19 +270,11 @@ function upd(k){
     setOn(R, s.restored);
   }
 
-  if(k==='h' || k==='m'){
-    const B = $(k==='h' ? 'bHSearch' : 'bMSearch');
-    B.disabled = !!busy || !attached;
-    setOn(B, s.state==='modified');
-  }
-
-  if(k==='glitch'){
-    const B = $('bGlitchSearch');
-    B.disabled = !!busy || !attached;
-    setOn(B, s.state==='modified');
-  }
+  if(k==='h') setOn($('bHSearch'), s.state==='modified'), $('bHSearch').disabled = !!busy || !attached;
+  if(k==='m') setOn($('bMSearch'), s.state==='modified'), $('bMSearch').disabled = !!busy || !attached;
+  if(k==='g') setOn($('bGlitchSearch'), s.state==='modified'), $('bGlitchSearch').disabled = !!busy || !attached;
 }
-const updAll=()=>['cam','h','m','glitch'].forEach(upd);
+const updAll=()=>['cam','h','m','g'].forEach(upd);
 
 /* ---------- ATTACH ---------- */
 async function autoAttach(){
@@ -360,12 +352,12 @@ async function batchCam(cmd,label,isRestore){
   busy=0;updAll();
 }
 
-/* ---------- AUTO ANTENA (buscar + modificar) ---------- */
+/* ---------- AUTO ANTENA / GLITCH (buscar + modificar por tipo) ---------- */
 async function autoAntena(k){
   if(busy||!attached)return;
   busy=1;updAll();
 
-  const stId = k==='h' ? 'st-h' : 'st-m';
+  const stId = k==='h' ? 'st-h' : (k==='m' ? 'st-m' : 'st-glitch');
   setSt(stId,'Buscando…','warn');
 
   const rs=await call('antena_search',{tipo:k},true);
@@ -405,50 +397,6 @@ async function autoAntena(k){
   busy=0;updAll();
 }
 
-/* ---------- AUTO GLITCH FIRE (buscar + modificar) ---------- */
-async function autoGlitch(){
-  if(busy||!attached)return;
-  busy=1;updAll();
-
-  setSt('st-glitch','Buscando…','warn');
-
-  const rs=await call('glitch_search',{},true);
-  if(rs.err){
-    setSt('st-glitch','✗ '+rs.err,'err');
-    play(false);
-    busy=0;updAll();return;
-  }
-
-  st.glitch.hits=rs.hits||0;
-  st.glitch.state=rs.state||'';
-  st.glitch.restored=false;
-
-  if(st.glitch.hits===0){
-    setSt('st-glitch','Sin coincidencias.','err');
-    play(false);
-    busy=0;updAll();return;
-  }
-
-  setSt('st-glitch','<b>'+st.glitch.hits+'</b> coincidencias · modificando…','warn');
-
-  const rm=await call('glitch_modify',{},true);
-  if(rm.err){
-    setSt('st-glitch','✗ '+rm.err,'err');
-    play(false);
-    busy=0;updAll();return;
-  }
-
-  st.glitch.state = rm.state || 'modified';
-  const okCount=rm.ok||0, failCount=rm.fail||0;
-
-  setSt('st-glitch','<b>'+okCount+'</b>/'+st.glitch.hits+' modificadas'+(failCount?' · '+failCount+' fallos':''),failCount?'err':'ok');
-  say(rm.msg||'Listo.');
-  if(okCount>0 && failCount===0) play(true);
-  else play(false);
-
-  busy=0;updAll();
-}
-
 /* ---------- BOTONES ---------- */
 $('bCamSearch').onclick =()=>searchCam();
 $('bCamModify').onclick =()=>batchCam('camera_modify','Modificando',false);
@@ -456,7 +404,7 @@ $('bCamRestore').onclick=()=>batchCam('camera_restore','Restaurando',true);
 
 $('bHSearch').onclick=()=>autoAntena('h');
 $('bMSearch').onclick=()=>autoAntena('m');
-$('bGlitchSearch').onclick=()=>autoGlitch();
+$('bGlitchSearch').onclick=()=>autoAntena('g');
 
 /* ---------- POLL ---------- */
 setInterval(async()=>{
