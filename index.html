@@ -1,1 +1,441 @@
-SERVIDOR EN MANTENIMIENTO
+<!doctype html><html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Hack Panel</title>
+<style>
+:root{
+  --bg:#070b07;
+  --card:#0c120c;
+  --brd:#1b2a1b;
+  --t:#e6f0e6;
+  --d:#8aa08f;
+  --a:#4ade80;
+  --a2:#86f09a;
+  --r:#e5484d;
+  --track-off:#3a1a1c;
+  --track-on:#30d158;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:transparent}
+body{
+  font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--t);
+  -webkit-user-select:none;user-select:none;
+}
+
+#wrap{
+  position:fixed;inset:0;
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  border-radius:18px;
+  border:1px solid #23402a;
+  box-shadow:0 0 18px rgba(74,222,128,.25),0 12px 40px rgba(0,0,0,.65);
+  overflow:hidden;
+}
+
+/* ---------- HEADER ---------- */
+header{
+  display:flex;gap:8px;align-items:center;
+  padding:10px 12px 8px;
+  background:linear-gradient(#0b120b,#080c08);
+  border-bottom:1px solid #182a18;
+  touch-action:none;
+}
+header div{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+header b{
+  display:block;
+  font:800 17px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:.4px;
+  color:#f2fff2;
+}
+header span{
+  display:block;
+  font:12px Menlo,monospace;
+  color:var(--a);
+  margin-top:2px;
+  overflow:hidden;text-overflow:ellipsis;
+}
+header button{
+  font:700 18px/1 -apple-system;
+  color:#dfe;
+  background:transparent;
+  border:0;border-radius:8px;
+  padding:6px 8px;
+}
+header button:active{background:#1a2a1a}
+
+/* ---------- MAIN ---------- */
+main{
+  flex:1;
+  overflow-y:auto;overflow-x:hidden;
+  padding:10px 10px 6px;
+  display:flex;flex-direction:column;gap:12px;
+  scrollbar-width:none;
+}
+main::-webkit-scrollbar{display:none}
+
+.tab-content{
+  position:relative;
+  display:flex;flex-direction:column;gap:2px;
+  background:var(--card);
+  border:1px solid var(--brd);
+  border-radius:14px;
+  padding:12px 12px 6px;
+}
+.tab-content h2{
+  font:800 12.5px -apple-system,sans-serif;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+  color:var(--a2);
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:10px;
+}
+.tab-content h2 .ic{font-size:15px;letter-spacing:0}
+
+/* ---------- STATUS ---------- */
+.status{
+  border:1px solid #243824;
+  border-radius:10px;
+  background:#0a100a;
+  padding:10px 8px;
+  margin-bottom:4px;
+  text-align:center;
+  font:20px/1 -apple-system;
+  color:#9ab0a2;
+  min-height:44px;
+  display:flex;align-items:center;justify-content:center;
+}
+.status.ok{border-color:#2e6b36;background:#0c160c}
+.status.err{border-color:#6b2c2c;background:#160c0c}
+.status.warn{border-color:#6b5a2c;background:#16120c}
+.status.warn .sp{
+  display:inline-block;width:20px;height:20px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.22);border-top-color:#ffd60a;
+  animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- TOGGLE iOS con borde RGB ---------- */
+.big{
+  position:relative;
+  display:flex;align-items:center;
+  width:100%;
+  min-height:56px;
+  padding:10px 76px 10px 2px;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  color:#eef7ee;
+  font:700 15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  text-align:left;
+  letter-spacing:.2px;
+  transition:color .18s,opacity .18s;
+  --track:var(--track-off);
+}
+.big:disabled{opacity:.35}
+.big.on{color:var(--a);--track:var(--track-on)}
+
+/* track: relleno rojo/verde + borde RGB */
+.big::after{
+  content:"";
+  position:absolute;right:0;top:50%;
+  width:56px;height:32px;margin-top:-16px;
+  border-radius:17px;
+  border:1.5px solid transparent;
+  background:
+    linear-gradient(var(--track),var(--track)) padding-box,
+    linear-gradient(120deg,#ff3b30,#ffd60a,#30d158,#64d2ff,#bf5af2) border-box;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.45);
+  transition:color .18s;
+}
+
+/* knob */
+.big::before{
+  content:"";
+  position:absolute;top:50%;right:28px;
+  width:26px;height:26px;margin-top:-13px;
+  border-radius:50%;
+  background:#f2f2f2;
+  z-index:1;
+  box-shadow:0 2px 5px rgba(0,0,0,.45);
+  transition:right .22s cubic-bezier(.4,0,.2,1),width .15s;
+}
+.big.on::before{right:3px;background:#fff}
+.big:active:not(:disabled)::before{width:31px}
+
+/* ---------- VIP ---------- */
+.tab-content.vip::after{
+  content:"VIP";
+  position:absolute;
+  right:-25px;bottom:24px;
+  transform:rotate(-45deg);
+  background:linear-gradient(90deg,#ffd93b,#ffb800,#ffd93b);
+  color:#111;
+  font:800 11px -apple-system,sans-serif;
+  letter-spacing:.5px;
+  padding:3px 30px;
+  box-shadow:0 2px 9px rgba(0,0,0,.55);
+  pointer-events:none;
+}
+
+footer{display:none}
+</style></head><body>
+
+<div id="wrap">
+<header id="hd">
+  <div><b>▤ Hack Panel ▤</b><span id="tg">conectando…</span></div>
+  <button id="mn">–</button><button id="cl">✕</button>
+</header>
+
+<main>
+  <div class="tab-content" id="tab-camera">
+    <h2><span class="ic">📷</span> Cámara</h2>
+    <div class="status" id="st-cam">📷</div>
+    <button class="big" id="bCamSearch" disabled>Buscar cámara</button>
+    <button class="big" id="bCamModify" disabled>Modificar cámara</button>
+    <button class="big" id="bCamRestore" disabled>Restaurar cámara</button>
+  </div>
+
+  <div class="tab-content vip" id="tab-h">
+    <h2><span class="ic">📡</span> Antena Hombre</h2>
+    <div class="status" id="st-h">📡</div>
+    <button class="big" id="bHSearch" disabled>Antena hombre</button>
+  </div>
+
+  <div class="tab-content" id="tab-m">
+    <h2><span class="ic">📡</span> Antena Mujer</h2>
+    <div class="status" id="st-m">📡</div>
+    <button class="big" id="bMSearch" disabled>Antena mujer</button>
+  </div>
+
+  <div class="tab-content" id="tab-g">
+    <h2><span class="ic">🔥</span> Glitch Fire</h2>
+    <div class="status" id="st-g">🔥</div>
+    <button class="big" id="bGSearch" disabled>Glitch Fire</button>
+  </div>
+
+  <div class="tab-content" id="tab-a">
+    <h2><span class="ic">🎯</span> Aim Asistente</h2>
+    <div class="status" id="st-a">🎯</div>
+    <button class="big" id="bASearch" disabled>Aim Asistente</button>
+  </div>
+</main>
+
+<footer id="ft">Listo.</footer>
+</div>
+
+<script>
+const $=i=>document.getElementById(i);
+let seq=0,cb={},busy=0,attached=false;
+const st={
+  cam:{hits:0,state:'',restored:false},
+  h:{hits:0,state:'',restored:false},
+  m:{hits:0,state:'',restored:false},
+  g:{hits:0,state:'',restored:false},
+  a:{hits:0,state:'',restored:false}
+};
+
+/* ---------- SONIDOS (fallan en silencio si no hay red) ---------- */
+const snd={
+  on:new Audio("https://files.catbox.moe/d4cxsv.mp3"),
+  off:new Audio("https://files.catbox.moe/mgr2ub.mp3")
+};
+snd.on.preload=snd.off.preload="auto";
+const play=o=>{const a=snd[o?"on":"off"];try{a.currentTime=0;a.play().catch(()=>{})}catch(e){}};
+
+/* ---------- BRIDGE ---------- */
+window.done=(i,r)=>{cb[i]&&cb[i](r);delete cb[i]};
+const call=(cmd,a={},quiet=false)=>new Promise(ok=>{cb[++seq]=ok;webkit.messageHandlers.mem.postMessage({id:seq,cmd,a})}).then(r=>{
+  if(!quiet){if(r.msg)say(r.msg);if(r.err)say('✗ '+r.err);}
+  return r;
+});
+const say=s=>$('ft').textContent=s;
+const setSt=(id,s,c)=>{const e=$(id);if(e){e.innerHTML=s;e.className='status'+(c?' '+c:'')}};
+const OK=(id)=>setSt(id,'☑️','ok');
+const ERR=(id)=>setSt(id,'❌','err');
+const WAIT=(id)=>setSt(id,'<span class="sp"></span>','warn');
+
+/* ---------- HEADER ---------- */
+$('mn').onclick=()=>call('min');
+$('cl').onclick=()=>call('close');
+let P;
+$('hd').onpointerdown=e=>{if(!e.target.closest('button')){P=[e.screenX,e.screenY];$('hd').setPointerCapture(e.pointerId)}};
+$('hd').onpointermove=e=>{if(P){call('drag',{x:e.screenX-P[0],y:e.screenY-P[1]},true);P=[e.screenX,e.screenY]}};
+$('hd').onpointerup=()=>P=null;
+
+/* ---------- SWITCHES ---------- */
+function setOn(btn,on){ if(btn) btn.classList.toggle('on', !!on); }
+
+const MAP={
+  cam:['bCamSearch','bCamModify','bCamRestore'],
+  h:['bHSearch'],
+  m:['bMSearch'],
+  g:['bGSearch'],
+  a:['bASearch']
+};
+
+function upd(k){
+  const s=st[k];
+
+  if(k==='cam'){
+    const S=$('bCamSearch'), M=$('bCamModify'), R=$('bCamRestore');
+    S.disabled = !!busy || !attached;
+    M.disabled = !!busy || s.hits===0 || s.state==='modified';
+    R.disabled = !!busy || s.hits===0 || s.state==='original';
+    setOn(S, s.hits>0);
+    setOn(M, s.state==='modified');
+    setOn(R, s.restored);
+    return;
+  }
+
+  const btnId = MAP[k] ? MAP[k][0] : null;
+  if(!btnId) return;
+  const B=$(btnId);
+  if(!B) return;
+  B.disabled = !!busy || !attached;
+  setOn(B, s.state==='modified');
+}
+const updAll=()=>['cam','h','m','g','a'].forEach(upd);
+
+/* ---------- ATTACH ---------- */
+async function autoAttach(){
+  const info=await call('info',{},true);
+  $('tg').textContent=info.target||'sin target';
+  const t=(info.target||'').toLowerCase();
+  if(t.includes('freefire')||t.includes('free fire')||t.includes('freefireth')||t.includes('freefiremax')){
+    await call('attach',{pid:0},true);
+    attached=true;say('✓ Modo interno');
+    updAll();
+    return;
+  }
+  const r=await call('procs',{f:'free'},true);
+  if(r.rows&&r.rows.length===1){
+    const p=r.rows[0];
+    await call('attach',{pid:p.pid},true);
+    attached=true;$('tg').textContent=p.name+' · '+p.pid;
+    say('✓ Adjuntado a '+p.name);
+    updAll();
+  } else {
+    say('✗ Free Fire no encontrado');
+  }
+}
+
+/* ---------- BUSCAR CÁMARA ---------- */
+async function searchCam(){
+  if(busy||!attached)return;
+  busy=1;updAll();
+  WAIT('st-cam');
+
+  const r=await call('camera_search',{},true);
+  if(r.err){
+    ERR('st-cam');
+    play(false);
+    busy=0;updAll();return;
+  }
+
+  st.cam.hits=r.hits||0;
+  st.cam.state=r.state||'';
+  if(st.cam.hits===0 || st.cam.state==='modified') st.cam.restored=false;
+
+  if(st.cam.hits>0){
+    OK('st-cam');
+    say('Listo.');
+    play(true);
+  } else {
+    ERR('st-cam');
+    play(false);
+  }
+  busy=0;updAll();
+}
+
+/* ---------- MODIFY / RESTORE CÁMARA ---------- */
+async function batchCam(cmd,label,isRestore){
+  if(busy||st.cam.hits===0)return;
+  busy=1;updAll();
+  WAIT('st-cam');
+
+  const r=await call(cmd,{},true);
+  if(r.err){
+    ERR('st-cam');
+    play(false);
+    busy=0;updAll();return;
+  }
+
+  st.cam.state = r.state || (isRestore ? 'original' : 'modified');
+  st.cam.restored = isRestore ? true : false;
+
+  const okCount=r.ok||0, failCount=r.fail||0;
+  if(okCount>0 && failCount===0) OK('st-cam');
+  else ERR('st-cam');
+  say(r.msg||'Listo.');
+  if(okCount>0 && failCount===0) play(!isRestore);
+  else play(false);
+
+  busy=0;updAll();
+}
+
+/* ---------- AUTO TIPO (h / m / g / a) ---------- */
+async function autoTipo(k){
+  if(busy||!attached)return;
+  busy=1;updAll();
+
+  const stId = k==='h' ? 'st-h' : (k==='m' ? 'st-m' : (k==='g' ? 'st-g' : 'st-a'));
+  WAIT(stId);
+
+  const rs=await call('antena_search',{tipo:k},true);
+  if(rs.err){
+    ERR(stId);
+    play(false);
+    busy=0;updAll();return;
+  }
+
+  st[k].hits=rs.hits||0;
+  st[k].state=rs.state||'';
+  st[k].restored=false;
+
+  if(st[k].hits===0){
+    ERR(stId);
+    play(false);
+    busy=0;updAll();return;
+  }
+
+  WAIT(stId);
+
+  const rm=await call('antena_modify',{tipo:k},true);
+  if(rm.err){
+    ERR(stId);
+    play(false);
+    busy=0;updAll();return;
+  }
+
+  st[k].state = rm.state || 'modified';
+  const okCount=rm.ok||0, failCount=rm.fail||0;
+
+  if(okCount>0 && failCount===0) OK(stId);
+  else ERR(stId);
+  say(rm.msg||'Listo.');
+  if(okCount>0 && failCount===0) play(true);
+  else play(false);
+
+  busy=0;updAll();
+}
+
+/* ---------- BOTONES ---------- */
+$('bCamSearch').onclick =()=>searchCam();
+$('bCamModify').onclick =()=>batchCam('camera_modify','Modificando',false);
+$('bCamRestore').onclick=()=>batchCam('camera_restore','Restaurando',true);
+
+$('bHSearch').onclick=()=>autoTipo('h');
+$('bMSearch').onclick=()=>autoTipo('m');
+$('bGSearch').onclick=()=>autoTipo('g');
+$('bASearch').onclick=()=>autoTipo('a');
+
+/* ---------- POLL ---------- */
+setInterval(async()=>{
+  if(busy||!attached)return;
+  const info=await call('info',{},true);
+  $('tg').textContent=info.target||'sin target';
+},3000);
+
+autoAttach();
+</script></body></html>
