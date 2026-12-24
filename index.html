@@ -1,204 +1,158 @@
-<!doctype html><html lang="es"><head>
+<!doctype html><html lang="es" data-theme="n"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Hack Panel</title>
 <style>
 :root{
-  --bg:#070b07;
-  --card:#0c120c;
-  --brd:#1b2a1b;
-  --t:#e6f0e6;
-  --d:#8aa08f;
-  --a:#4ade80;
-  --a2:#86f09a;
-  --r:#e5484d;
+  --bg:#060906;--card:rgba(14,20,14,.80);--brd:rgba(255,255,255,.10);--t:#eaf6ea;--d:#8aa08f;
+  --off:#5e1219;--hdr:rgba(9,14,9,.9);
+}
+html[data-theme="d"]{
+  --bg:#000;--card:rgba(18,18,18,.76);--brd:rgba(255,255,255,.13);--t:#f6f6f6;--d:#8e8e93;
+  --off:#5a1016;--hdr:rgba(10,10,10,.92);
+}
+html[data-theme="night"]{
+  --bg:#0b0704;--card:rgba(28,20,12,.80);--brd:rgba(255,184,77,.16);--t:#f7e8ce;--d:#b69b76;
+  --off:#6a2317;--hdr:rgba(16,11,6,.92);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:transparent}
-body{
-  font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  color:var(--t);
-  -webkit-user-select:none;user-select:none;
-}
-#wrap{
-  position:fixed;inset:0;
-  display:flex;flex-direction:column;
-  background:var(--bg);
-  border-radius:18px;
-  border:1px solid #23402a;
-  box-shadow:0 0 18px rgba(74,222,128,.25),0 12px 40px rgba(0,0,0,.65);
-  overflow:hidden;
-}
-header{
-  display:flex;gap:8px;align-items:center;
-  padding:10px 12px 8px;
-  background:linear-gradient(#0b120b,#080c08);
-  border-bottom:1px solid #182a18;
-  touch-action:none;
-}
+body{font:14px -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;
+  color:var(--t);-webkit-user-select:none;user-select:none;transition:color .3s}
+
+#wrap{position:fixed;inset:0;display:flex;flex-direction:column;
+  border-radius:28px;border:2.5px solid transparent;overflow:hidden;
+  background:linear-gradient(var(--bg),var(--bg)) padding-box,
+    linear-gradient(90deg,#ff3b30,#ff9500,#ffd60a,#3dff5c,#32d74b,#64d2ff,#0a84ff,#bf5af2,#ff375f,#ff3b30) border-box;
+  background-size:100% 100%,320% 100%;
+  animation:rgb 7s linear infinite;
+  box-shadow:0 0 30px rgba(255,59,48,.20),0 16px 44px rgba(0,0,0,.72);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+@keyframes rgb{to{background-position:0 0,320% 0}}
+@keyframes rgb2{to{background-position:0 0,320% 320%}}
+
+header{display:flex;gap:6px;align-items:center;padding:11px 13px 9px;
+  background:var(--hdr);border-bottom:1px solid var(--brd);
+  -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+  touch-action:none;transition:background .3s}
 header div{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
-header b{
-  display:block;
-  font:800 17px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  letter-spacing:.4px;
-  color:#f2fff2;
-}
-header span{
-  display:block;
-  font:12px Menlo,monospace;
-  color:var(--a);
-  margin-top:2px;
-  overflow:hidden;text-overflow:ellipsis;
-}
-header button{
-  font:700 18px/1 -apple-system;
-  color:#dfe;
-  background:transparent;
-  border:0;border-radius:8px;
-  padding:6px 8px;
-}
-header button:active{background:#1a2a1a}
-main{
-  flex:1;
-  overflow-y:auto;overflow-x:hidden;
-  padding:10px 10px 6px;
-  display:flex;flex-direction:column;gap:12px;
-  scrollbar-width:none;
-}
+header b{display:block;font:800 17px -apple-system,"SF Pro Display",sans-serif;letter-spacing:.3px;
+  background:linear-gradient(90deg,#ff3b30,#ff9500,#ffd60a,#3dff5c,#64d2ff,#bf5af2,#ff3b30);
+  background-size:320% 100%;-webkit-background-clip:text;background-clip:text;
+  color:transparent;animation:rgb 7s linear infinite}
+header span{display:block;font:12px Menlo,monospace;color:#3dff5c;margin-top:2px;
+  overflow:hidden;text-overflow:ellipsis}
+header button{font:700 17px/1 -apple-system;color:var(--t);
+  background:rgba(255,255,255,.06);border:1px solid var(--brd);
+  border-radius:11px;padding:6px 9px;transition:transform .12s,background .15s}
+header button:active{transform:scale(.9);background:rgba(255,59,48,.25)}
+#th{background:linear-gradient(90deg,#ff3b30,#ffd60a,#3dff5c,#64d2ff,#bf5af2);
+  background-size:320% 100%;animation:rgb 7s linear infinite;color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,.6)}
+
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:13px 13px 18px;
+  display:flex;flex-direction:column;gap:14px;scrollbar-width:none}
 main::-webkit-scrollbar{display:none}
-.tab-content{
-  display:none;
-  position:relative;
-  flex-direction:column;
-  gap:2px;
-  background:var(--card);
-  border:1px solid var(--brd);
-  border-radius:14px;
-  padding:12px 12px 6px;
-}
-.tab-content.on{display:flex}
-.tab-content h2{
-  font:800 12.5px -apple-system,sans-serif;
-  letter-spacing:1.2px;
-  text-transform:uppercase;
-  color:var(--a2);
-  display:flex;align-items:center;gap:8px;
-  margin-bottom:10px;
-}
+
+.tab-content{position:relative;display:flex;flex-direction:column;gap:2px;
+  border:1.6px solid transparent;border-radius:22px;
+  padding:15px 15px 9px;overflow:hidden;
+  background:
+    linear-gradient(var(--card),var(--card)) padding-box,
+    linear-gradient(135deg,#ff3b30,#ff9500,#ffd60a,#3dff5c,#64d2ff,#bf5af2,#ff375f,#ff3b30) border-box;
+  background-size:100% 100%,320% 320%;
+  animation:rgb2 9s linear infinite;
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  box-shadow:0 7px 24px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.07),
+    inset 0 0 26px rgba(255,59,48,.05)}
+.tab-content::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,#ff3b30,#ffd60a,#3dff5c,#64d2ff,#bf5af2,#ff3b30);
+  background-size:100% 320%;animation:rgb2 6s linear infinite}
+.tab-content h2{font:800 12.5px -apple-system,"SF Pro Text",sans-serif;letter-spacing:1.1px;
+  text-transform:uppercase;color:var(--t);display:flex;align-items:center;gap:8px;
+  margin:0 0 10px;padding-bottom:9px;border-bottom:1px solid var(--brd)}
 .tab-content h2 .ic{font-size:15px;letter-spacing:0}
-.status{
-  border:1px solid #243824;
-  border-radius:10px;
-  background:#0a100a;
-  padding:10px 8px;
-  margin-bottom:4px;
-  text-align:center;
-  font:12px Menlo,monospace;
-  color:#9ab0a2;
-  line-height:1.45;
-  min-height:40px;
+
+.status{border:1px solid var(--brd);border-radius:15px;background:rgba(0,0,0,.3);
+  padding:12px;margin-bottom:6px;text-align:center;
+  font:22px/1 -apple-system;min-height:56px;
   display:flex;align-items:center;justify-content:center;
-}
-.status.ok{border-color:#2e6b36;color:#7ef08a;background:#0c160c}
-.status.err{border-color:#6b2c2c;color:#ff8a8a;background:#160c0c}
-.status.warn{border-color:#6b5a2c;color:#f0d27c;background:#16120c}
-.big{
-  position:relative;
-  display:flex;align-items:center;
-  width:100%;
-  min-height:56px;
-  padding:10px 72px 10px 2px;
-  background:transparent;
-  border:0;
-  border-radius:0;
-  color:#eef7ee;
-  font:700 15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  text-align:left;
-  letter-spacing:.2px;
-  transition:color .15s;
-}
-.big:disabled{opacity:.35}
-.big::after{
-  content:"";
-  position:absolute;right:0;top:50%;
-  width:52px;height:29px;
-  margin-top:-14.5px;
-  border-radius:15px;
-  background:#3a2020;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
-  transition:background .15s;
-}
-.big::before{
-  content:"";
-  position:absolute;
-  top:50%;
-  right:26px;
-  width:23px;height:23px;
-  margin-top:-11.5px;
-  border-radius:50%;
-  background:#d8d8d8;
-  box-shadow:0 1px 3px rgba(0,0,0,.45);
-  z-index:1;
-  transition:right .15s,background .15s;
-}
-.big.on::after{background:var(--a)}
+  transition:border-color .2s,background .2s,box-shadow .2s}
+.status.ok{border-color:rgba(61,255,92,.55);background:rgba(61,255,92,.08);
+  box-shadow:inset 0 0 18px rgba(61,255,92,.12),0 0 12px rgba(61,255,92,.14)}
+.status.err{border-color:rgba(255,59,48,.6);background:rgba(255,59,48,.1);
+  box-shadow:inset 0 0 18px rgba(255,59,48,.14),0 0 12px rgba(255,59,48,.16)}
+.status.warn{border-color:rgba(255,214,10,.5);background:rgba(255,214,10,.07)}
+.status.warn .sp{display:inline-block;width:20px;height:20px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.22);border-top-color:#ffd60a;
+  animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.big{position:relative;display:flex;align-items:center;width:100%;min-height:58px;
+  padding:10px 78px 10px 2px;background:transparent;border:0;color:var(--t);
+  font:600 15.5px -apple-system,"SF Pro Text",sans-serif;text-align:left;
+  letter-spacing:.1px;transition:color .18s,opacity .18s}
+.big:disabled{opacity:.32}
+.big::after{content:"";position:absolute;right:0;top:50%;width:58px;height:33px;
+  margin-top:-16.5px;border-radius:18px;background:var(--off);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),inset 0 2px 7px rgba(0,0,0,.55);
+  transition:box-shadow .2s,background .2s}
+.big::before{content:"";position:absolute;top:50%;right:29px;width:27px;height:27px;
+  margin-top:-13.5px;border-radius:50%;background:#f2f2f2;z-index:1;
+  box-shadow:0 2px 5px rgba(0,0,0,.5);transition:right .2s,width .15s}
+.big.on{color:#3dff5c;text-shadow:0 0 12px rgba(61,255,92,.6)}
+.big.on::after{background:linear-gradient(90deg,#ff3b30,#ffd60a,#3dff5c,#64d2ff,#bf5af2,#ff3b30);
+  background-size:320% 100%;animation:rgb 4.5s linear infinite;
+  box-shadow:0 0 20px rgba(61,255,92,.55),inset 0 0 0 1.5px rgba(255,255,255,.4)}
 .big.on::before{right:3px;background:#fff}
-.tab-content.vip::after{
-  content:"VIP";
-  position:absolute;
-  right:-10px;bottom:18px;
+.big:active:not(:disabled)::before{width:32px}
+
+.tab-content.vip::after{content:"VIP";position:absolute;right:-25px;bottom:24px;
   transform:rotate(-45deg);
-  background:#ffd93b;color:#111;
-  font:800 11px -apple-system,sans-serif;
-  letter-spacing:.5px;
-  padding:3px 30px;
-  box-shadow:0 2px 6px rgba(0,0,0,.5);
-  pointer-events:none;
-}
-footer{
-  padding:6px 12px 9px;
-  font:11.5px Menlo,monospace;
-  color:var(--a);
-  border-top:1px solid #182a18;
-  background:#080c08;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
+  background:linear-gradient(90deg,#ffd93b,#ffb800,#ffd93b);color:#111;
+  font:800 11px -apple-system,sans-serif;letter-spacing:.5px;padding:3px 30px;
+  box-shadow:0 2px 9px rgba(0,0,0,.55);pointer-events:none}
+
+footer{display:none}
 </style></head><body>
 
 <div id="wrap">
-<header id="hd"><div><b>▤ Hack Panel ▤</b><span id="tg">conectando…</span></div><button id="mn">–</button><button id="cl">✕</button></header>
+<header id="hd">
+  <div><b>▤ Hack Panel ▤</b><span id="tg">conectando…</span></div>
+  <button id="th">◐</button><button id="mn">–</button><button id="cl">✕</button>
+</header>
 
 <main>
-  <div class="tab-content on" id="tab-camera">
+  <div class="tab-content" id="tab-camera">
     <h2><span class="ic">📷</span> Cámara</h2>
-    <div class="status" id="st-cam">1. Toca <b>Buscar</b>.</div>
-    <button class="big search" id="bCamSearch" disabled>Buscar cámara</button>
-    <button class="big modify" id="bCamModify" disabled>Modificar cámara</button>
-    <button class="big restore" id="bCamRestore" disabled>Restaurar cámara</button>
+    <div class="status" id="st-cam">📷</div>
+    <button class="big" id="bCamSearch" disabled>Buscar cámara</button>
+    <button class="big" id="bCamModify" disabled>Modificar cámara</button>
+    <button class="big" id="bCamRestore" disabled>Restaurar cámara</button>
   </div>
 
-  <div class="tab-content on vip" id="tab-h">
+  <div class="tab-content vip" id="tab-h">
     <h2><span class="ic">📡</span> Antena Hombre</h2>
-    <div class="status" id="st-h">Toca <b>Antena Hombre</b>.</div>
-    <button class="big search" id="bHSearch" disabled>Antena hombre</button>
+    <div class="status" id="st-h">📡</div>
+    <button class="big" id="bHSearch" disabled>Antena hombre</button>
   </div>
 
-  <div class="tab-content on" id="tab-m">
+  <div class="tab-content" id="tab-m">
     <h2><span class="ic">📡</span> Antena Mujer</h2>
-    <div class="status" id="st-m">Toca <b>Antena Mujer</b>.</div>
-    <button class="big search" id="bMSearch" disabled>Antena mujer</button>
+    <div class="status" id="st-m">📡</div>
+    <button class="big" id="bMSearch" disabled>Antena mujer</button>
   </div>
 
-  <div class="tab-content on" id="tab-g">
+  <div class="tab-content" id="tab-g">
     <h2><span class="ic">🔥</span> Glitch Fire</h2>
-    <div class="status" id="st-g">Toca <b>Glitch Fire</b>.</div>
-    <button class="big search" id="bGSearch" disabled>Glitch Fire</button>
+    <div class="status" id="st-g">🔥</div>
+    <button class="big" id="bGSearch" disabled>Glitch Fire</button>
   </div>
 
-  <div class="tab-content on" id="tab-a">
+  <div class="tab-content" id="tab-a">
     <h2><span class="ic">🎯</span> Aim Asistente</h2>
-    <div class="status" id="st-a">Toca <b>Aim Asistente</b>.</div>
-    <button class="big search" id="bASearch" disabled>Aim Asistente</button>
+    <div class="status" id="st-a">🎯</div>
+    <button class="big" id="bASearch" disabled>Aim Asistente</button>
   </div>
 </main>
 
@@ -214,6 +168,17 @@ const st={
   m:{hits:0,state:'',restored:false},
   g:{hits:0,state:'',restored:false},
   a:{hits:0,state:'',restored:false}
+};
+
+/* ---------- TEMA ---------- */
+const TH=['n','d','night'];
+let th=localStorage.getItem('hp-theme')||'n';
+if(!TH.includes(th))th='n';
+document.documentElement.dataset.theme=th;
+$('th').onclick=()=>{
+  th=TH[(TH.indexOf(th)+1)%TH.length];
+  document.documentElement.dataset.theme=th;
+  localStorage.setItem('hp-theme',th);
 };
 
 /* ---------- SONIDOS ---------- */
@@ -232,6 +197,9 @@ const call=(cmd,a={},quiet=false)=>new Promise(ok=>{cb[++seq]=ok;webkit.messageH
 });
 const say=s=>$('ft').textContent=s;
 const setSt=(id,s,c)=>{const e=$(id);if(e){e.innerHTML=s;e.className='status'+(c?' '+c:'')}};
+const OK=(id)=>setSt(id,'☑️','ok');
+const ERR=(id)=>setSt(id,'❌','err');
+const WAIT=(id)=>setSt(id,'<span class="sp"></span>','warn');
 
 /* ---------- HEADER ---------- */
 $('mn').onclick=()=>call('min');
@@ -259,10 +227,10 @@ function upd(k){
     const S=$('bCamSearch'), M=$('bCamModify'), R=$('bCamRestore');
     S.disabled = !!busy || !attached;
     M.disabled = !!busy || s.hits===0 || s.state==='modified';
-    R.disabled = !!busy || s.hits===0 || s.state==='original';
+    R.disabled = !!busy || s.hits===0 || s.state!=='modified';
     setOn(S, s.hits>0);
     setOn(M, s.state==='modified');
-    setOn(R, s.restored);
+    setOn(R, s.restored && s.state==='original');
     return;
   }
 
@@ -302,11 +270,11 @@ async function autoAttach(){
 async function searchCam(){
   if(busy||!attached)return;
   busy=1;updAll();
-  setSt('st-cam','Buscando…','warn');
+  WAIT('st-cam');
 
   const r=await call('camera_search',{},true);
   if(r.err){
-    setSt('st-cam','✗ '+r.err,'err');
+    ERR('st-cam');
     play(false);
     busy=0;updAll();return;
   }
@@ -316,11 +284,11 @@ async function searchCam(){
   if(st.cam.hits===0 || st.cam.state==='modified') st.cam.restored=false;
 
   if(st.cam.hits>0){
-    setSt('st-cam','<b>'+st.cam.hits+'</b> coincidencias · <b>'+(st.cam.state==='original'?'original':'modificado')+'</b>','ok');
+    OK('st-cam');
     say('Listo.');
     play(true);
   } else {
-    setSt('st-cam','Sin coincidencias.','err');
+    ERR('st-cam');
     play(false);
   }
   busy=0;updAll();
@@ -330,11 +298,11 @@ async function searchCam(){
 async function batchCam(cmd,label,isRestore){
   if(busy||st.cam.hits===0)return;
   busy=1;updAll();
-  setSt('st-cam',label+' '+st.cam.hits+' direcciones…','warn');
+  WAIT('st-cam');
 
   const r=await call(cmd,{},true);
   if(r.err){
-    setSt('st-cam','✗ '+r.err,'err');
+    ERR('st-cam');
     play(false);
     busy=0;updAll();return;
   }
@@ -343,7 +311,8 @@ async function batchCam(cmd,label,isRestore){
   st.cam.restored = isRestore ? true : false;
 
   const okCount=r.ok||0, failCount=r.fail||0;
-  setSt('st-cam','<b>'+okCount+'</b>/'+st.cam.hits+' '+label.toLowerCase()+(failCount?' · '+failCount+' fallos':''),failCount?'err':'ok');
+  if(okCount>0 && failCount===0) OK('st-cam');
+  else ERR('st-cam');
   say(r.msg||'Listo.');
   if(okCount>0 && failCount===0) play(!isRestore);
   else play(false);
@@ -352,46 +321,76 @@ async function batchCam(cmd,label,isRestore){
 }
 
 /* ---------- AUTO TIPO (h / m / g / a) ---------- */
+const SID={h:'st-h',m:'st-m',g:'st-g',a:'st-a'};
+
 async function autoTipo(k){
   if(busy||!attached)return;
-  busy=1;updAll();
+  if(st[k].state==='modified' && st[k].hits>0) return autoRestore(k);
 
-  const stId = k==='h' ? 'st-h' : (k==='m' ? 'st-m' : (k==='g' ? 'st-g' : 'st-a'));
-  setSt(stId,'Buscando…','warn');
+  busy=1;updAll();
+  const stId=SID[k];
+  WAIT(stId);
+
+  st[k].hits=0;st[k].state='';st[k].restored=false;
 
   const rs=await call('antena_search',{tipo:k},true);
   if(rs.err){
-    setSt(stId,'✗ '+rs.err,'err');
+    ERR(stId);
     play(false);
     busy=0;updAll();return;
   }
 
   st[k].hits=rs.hits||0;
   st[k].state=rs.state||'';
-  st[k].restored=false;
 
   if(st[k].hits===0){
-    setSt(stId,'Sin coincidencias.','err');
+    ERR(stId);
     play(false);
     busy=0;updAll();return;
   }
 
-  setSt(stId,'<b>'+st[k].hits+'</b> coincidencias · modificando…','warn');
+  WAIT(stId);
 
   const rm=await call('antena_modify',{tipo:k},true);
   if(rm.err){
-    setSt(stId,'✗ '+rm.err,'err');
+    ERR(stId);
     play(false);
     busy=0;updAll();return;
   }
 
-  st[k].state = rm.state || 'modified';
+  st[k].state='modified';
   const okCount=rm.ok||0, failCount=rm.fail||0;
 
-  setSt(stId,'<b>'+okCount+'</b>/'+st[k].hits+' modificadas'+(failCount?' · '+failCount+' fallos':''),failCount?'err':'ok');
+  if(okCount>0 && failCount===0) OK(stId);
+  else ERR(stId);
   say(rm.msg||'Listo.');
   if(okCount>0 && failCount===0) play(true);
   else play(false);
+
+  busy=0;updAll();
+}
+
+async function autoRestore(k){
+  if(busy||st[k].hits===0)return;
+  busy=1;updAll();
+  const stId=SID[k];
+  WAIT(stId);
+
+  const r=await call('antena_restore',{tipo:k},true);
+  if(r.err){
+    ERR(stId);
+    play(false);
+    busy=0;updAll();return;
+  }
+
+  st[k].state='original';
+  st[k].restored=true;
+
+  const okCount=r.ok||0, failCount=r.fail||0;
+  if(okCount>0 && failCount===0) OK(stId);
+  else ERR(stId);
+  say(r.msg||'Listo.');
+  play(false);
 
   busy=0;updAll();
 }
