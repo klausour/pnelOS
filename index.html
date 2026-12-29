@@ -1,1 +1,196 @@
-en mantenimiento
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Panel ESP</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0a0c10;
+    color: #e8e9f0;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    padding: 24px 16px;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  header {
+    max-width: 480px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  header .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #40e07a;
+    box-shadow: 0 0 12px #40e07a;
+  }
+  header h1 { font-size: 18px; font-weight: 600; letter-spacing: .2px; }
+  header .sub { color: #6b7185; font-size: 12px; margin-left: auto; }
+
+  .card {
+    max-width: 480px;
+    margin: 0 auto 14px;
+    background: #121520;
+    border: 1px solid #1f2433;
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: border-color .2s;
+  }
+  .card.on { border-color: #6a5cff; box-shadow: 0 0 0 1px #6a5cff33; }
+
+  .card .label {
+    display: flex; flex-direction: column;
+  }
+  .card .label .name { font-size: 15px; font-weight: 600; }
+  .card .label .desc { font-size: 12px; color: #7a8096; margin-top: 2px; }
+
+  .switch {
+    position: relative;
+    width: 54px; height: 30px;
+    border-radius: 15px;
+    background: #2a2f42;
+    cursor: pointer;
+    transition: background .2s;
+    flex-shrink: 0;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: #e8e9f0;
+    transition: transform .2s;
+  }
+  .switch.on { background: #6a5cff; }
+  .switch.on::after { transform: translateX(24px); }
+
+  footer {
+    max-width: 480px;
+    margin: 24px auto 0;
+    text-align: center;
+    font-size: 11px;
+    color: #4c5166;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="dot"></div>
+  <h1>ESP Panel</h1>
+  <div class="sub" id="status">listo</div>
+</header>
+
+<div class="card" id="cardLine">
+  <div class="label">
+    <span class="name">ESP Línea</span>
+    <span class="desc">Línea desde tu jugador al enemigo</span>
+  </div>
+  <div class="switch" id="swLine"></div>
+</div>
+
+<div class="card" id="cardBox">
+  <div class="label">
+    <span class="name">ESP Caja</span>
+    <span class="desc">Caja 2D alrededor del enemigo</span>
+  </div>
+  <div class="switch" id="swBox"></div>
+</div>
+
+<footer>pnelOS · panel local</footer>
+
+<script>
+  const state = { line: false, box: false };
+  let nextId = 1;
+  const pending = {};
+
+  function send(cmd, args) {
+    return new Promise((resolve, reject) => {
+      const id = nextId++;
+      pending[id] = resolve;
+      const payload = { id, cmd, a: args || {} };
+      try {
+        if (window.webkit && webkit.messageHandlers && webkit.messageHandlers.mem) {
+          webkit.messageHandlers.mem.postMessage(JSON.stringify(payload));
+        } else {
+          document.getElementById('status').textContent = 'sin puente';
+          reject(new Error('sin puente'));
+        }
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+
+  window.done = function(id, res) {
+    if (pending[id]) {
+      const cb = pending[id];
+      delete pending[id];
+      cb(res);
+    }
+  };
+
+  function paint() {
+    const cardL = document.getElementById('cardLine');
+    const cardB = document.getElementById('cardBox');
+    const swL   = document.getElementById('swLine');
+    const swB   = document.getElementById('swBox');
+    cardL.classList.toggle('on', state.line);
+    swL.classList.toggle('on', state.line);
+    cardB.classList.toggle('on', state.box);
+    swB.classList.toggle('on', state.box);
+  }
+
+  function setStatus(txt) {
+    document.getElementById('status').textContent = txt;
+  }
+
+  function attachToggle(cardId, switchId, key) {
+    const el = document.getElementById(switchId);
+    el.addEventListener('click', async () => {
+      const next = !state[key];
+      setStatus('enviando...');
+      try {
+        const res = await send(key === 'line' ? 'esp_line' : 'esp_box',
+                               { state: next });
+        const parsed = typeof res === 'string' ? JSON.parse(res) : res;
+        if (parsed && parsed.ok) {
+          state[key] = !!parsed.state;
+          paint();
+          setStatus(key + ' ' + (parsed.state ? 'ON' : 'OFF'));
+        } else {
+          setStatus('err');
+        }
+      } catch (e) {
+        setStatus('sin conexión');
+      }
+    });
+  }
+
+  attachToggle('cardLine', 'swLine', 'line');
+  attachToggle('cardBox',  'swBox',  'box');
+
+  window.addEventListener('load', async () => {
+    try {
+      const res = await send('get_state', {});
+      const parsed = typeof res === 'string' ? JSON.parse(res) : res;
+      if (parsed && parsed.ok) {
+        state.line = !!parsed.esp_line;
+        state.box  = !!parsed.esp_box;
+        paint();
+        setStatus('conectado');
+      }
+    } catch (e) {
+      setStatus('esperando overlay...');
+    }
+  });
+</script>
+</body>
+</html>
