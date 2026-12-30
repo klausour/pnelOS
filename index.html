@@ -2,559 +2,274 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src http://127.0.0.1:8080">
-<title>pnelOS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Panel ESP</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { -webkit-text-size-adjust: 100%; }
   body {
     background: #0a0c10;
     color: #e8e9f0;
     font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
-    min-height: 100dvh;
-    padding: calc(20px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right))
-             calc(28px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+    min-height: 100vh;
+    padding: 24px 16px 40px;
     -webkit-user-select: none;
     user-select: none;
   }
   header {
-    max-width: 520px;
-    margin: 0 auto 18px;
+    max-width: 480px;
+    margin: 0 auto 20px;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
   }
   header .dot {
     width: 10px; height: 10px; border-radius: 50%;
-    background: #3a4055;
+    background: #40e07a;
+    box-shadow: 0 0 12px #40e07a;
     transition: background .2s, box-shadow .2s;
+  }
+  header .dot.off { background: #6b7185; box-shadow: none; }
+  header h1 { font-size: 18px; font-weight: 600; letter-spacing: .2px; }
+  header .sub {
+    color: #6b7185; font-size: 12px; margin-left: auto;
+    text-align: right; line-height: 1.35;
+  }
+  header .sub.match { color: #40e07a; }
+
+  .group {
+    max-width: 480px;
+    margin: 0 auto 22px;
+  }
+  .group > .gtitle {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.1px;
+    color: #6a5cff;
+    font-weight: 700;
+    margin: 0 4px 8px;
+  }
+
+  .card {
+    background: #121520;
+    border: 1px solid #1f2433;
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: border-color .2s, opacity .2s;
+    margin-bottom: 8px;
+  }
+  .card.on { border-color: #6a5cff; box-shadow: 0 0 0 1px #6a5cff33; }
+  .card.dim { opacity: .42; }
+
+  .card .label { display: flex; flex-direction: column; padding-right: 14px; }
+  .card .label .name { font-size: 15px; font-weight: 600; }
+  .card .label .desc { font-size: 12px; color: #7a8096; margin-top: 2px; }
+
+  .switch {
+    position: relative;
+    width: 54px; height: 30px;
+    border-radius: 15px;
+    background: #2a2f42;
+    cursor: pointer;
+    transition: background .2s;
     flex-shrink: 0;
   }
-  header .dot.up { background: #40e07a; box-shadow: 0 0 12px #40e07a; }
-  header .dot.down { background: #e0503f; box-shadow: 0 0 12px #e0503f; }
-  header h1 { font-size: 17px; font-weight: 650; letter-spacing: .2px; }
-  header .sub {
-    margin-left: auto; font-size: 11px; color: #6b7185;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .bar {
-    max-width: 520px; margin: 0 auto 14px;
-    display: flex; gap: 8px; flex-wrap: wrap;
-  }
-  .bar button {
-    flex: 1 1 auto; min-width: 96px;
-    background: #121520; color: #cfd4e6;
-    border: 1px solid #232838; border-radius: 10px;
-    padding: 9px 12px; font-size: 12px; font-weight: 600;
-    font-family: inherit; cursor: pointer;
-    transition: border-color .15s, background .15s, opacity .15s;
-  }
-  .bar button:hover { border-color: #3a4160; background: #171b28; }
-  .bar button:active { background: #1e2434; }
-  .bar button.busy { opacity: .5; pointer-events: none; }
-  .bar button.danger { color: #ff8b7f; border-color: #43231f; }
-
-  section {
-    max-width: 520px; margin: 0 auto 12px;
-    background: #0e1119;
-    border: 1px solid #1c2130;
-    border-radius: 14px;
-    overflow: hidden;
-  }
-  section > h2 {
-    font-size: 12px; font-weight: 700; letter-spacing: .5px;
-    text-transform: uppercase; color: #7f8aa8;
-    padding: 12px 14px;
-    background: #12161f;
-    border-bottom: 1px solid #1c2130;
-    cursor: pointer;
-    display: flex; align-items: center; gap: 8px;
-  }
-  section > h2::before {
+  .switch::after {
     content: "";
-    width: 6px; height: 6px; border-radius: 50%;
-    background: #3f4a6b; flex-shrink: 0;
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: #e8e9f0;
+    transition: transform .2s;
   }
-  section.closed > h2::before { background: #2a3145; }
-  section > h2 .count {
-    margin-left: auto; font-size: 10px; color: #4d566f;
-    font-variant-numeric: tabular-nums; text-transform: none; letter-spacing: 0;
-  }
-  section .body { padding: 6px 14px 12px; }
-  section.closed .body { display: none; }
+  .switch.on { background: #6a5cff; }
+  .switch.on::after { transform: translateX(24px); }
 
-  .row {
-    display: flex; align-items: center; gap: 12px;
-    padding: 10px 0;
-    border-bottom: 1px solid #161b27;
+  footer {
+    max-width: 480px;
+    margin: 28px auto 0;
+    text-align: center;
+    font-size: 11px;
+    color: #4c5166;
   }
-  .row:last-child { border-bottom: 0; }
-  .row .txt { flex: 1; min-width: 0; }
-  .row .txt .lbl { font-size: 13px; font-weight: 550; }
-  .row .txt .hint { font-size: 10.5px; color: #616b85; margin-top: 1px; }
-
-  .sw {
-    position: relative; width: 48px; height: 27px; flex-shrink: 0;
-    border-radius: 14px; background: #262c3d;
-    border: 0; padding: 0; cursor: pointer;
-    transition: background .18s, opacity .18s;
-  }
-  .sw::after {
-    content: ""; position: absolute; top: 3px; left: 3px;
-    width: 21px; height: 21px; border-radius: 50%;
-    background: #e8e9f0; transition: transform .18s;
-  }
-  .sw[aria-checked="true"] { background: #5a4dff; }
-  .sw[aria-checked="true"]::after { transform: translateX(21px); }
-  .sw[aria-busy="true"] { opacity: .45; pointer-events: none; }
-  .sw:focus-visible { outline: 2px solid #7a6cff; outline-offset: 3px; }
-
-  .sl { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-  .sl .top { display: flex; justify-content: space-between; font-size: 11px; color: #8b93ad; }
-  .sl .top b { color: #dfe4f4; font-variant-numeric: tabular-nums; font-weight: 600; }
-  input[type=range] {
-    -webkit-appearance: none; appearance: none;
-    width: 100%; height: 22px; background: transparent; cursor: pointer;
-  }
-  input[type=range]::-webkit-slider-runnable-track {
-    height: 4px; border-radius: 2px; background: #262c3d;
-  }
-  input[type=range]::-webkit-slider-thumb {
-    -webkit-appearance: none; appearance: none;
-    width: 17px; height: 17px; border-radius: 50%;
-    background: #8b7dff; margin-top: -6.5px;
-    border: 2px solid #0e1119;
-  }
-  input[type=range]:focus-visible { outline: 2px solid #7a6cff; outline-offset: 2px; }
-  input[type=range][aria-busy="true"] { opacity: .45; pointer-events: none; }
-
-  select {
-    background: #12161f; color: #dfe4f4;
-    border: 1px solid #232838; border-radius: 8px;
-    padding: 7px 9px; font-size: 12px; font-family: inherit;
-    min-width: 108px;
-  }
-  select:focus-visible { outline: 2px solid #7a6cff; outline-offset: 2px; }
-
-  .info {
-    max-width: 520px; margin: 0 auto 12px;
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
-  }
-  .info div {
-    background: #0e1119; border: 1px solid #1c2130;
-    border-radius: 10px; padding: 9px 11px;
-  }
-  .info span { display: block; font-size: 10px; color: #5c6580; text-transform: uppercase; letter-spacing: .4px; }
-  .info b { font-size: 13px; font-variant-numeric: tabular-nums; }
-
-  footer { max-width: 520px; margin: 18px auto 0; text-align: center; font-size: 10.5px; color: #414a63; }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="dot" id="dot" aria-hidden="true"></div>
-  <h1>pnelOS</h1>
-  <div class="sub" id="status" role="status" aria-live="polite">listo</div>
+  <div class="dot off" id="dot"></div>
+  <h1>ESP Panel</h1>
+  <div class="sub" id="status">conectando...</div>
 </header>
 
-<div class="bar">
-  <button id="btnReload">Recargar HTML</button>
-  <button id="btnDefaults">Defaults</button>
-  <button id="btnRestore">Restaurar</button>
-  <button id="btnClose" class="danger">Cerrar</button>
-</div>
+<main id="groups"></main>
 
-<div class="info">
-  <div><span>PID</span><b id="iPid">—</b></div>
-  <div><span>Base</span><b id="iBase">—</b></div>
-  <div><span>Entidades</span><b id="iEnts">—</b></div>
-  <div><span>Latencia</span><b id="iLat">—</b></div>
-</div>
-
-<div id="mount"></div>
-
-<footer>pnelOS · puente local</footer>
+<footer>pnelOS · panel local</footer>
 
 <script>
-(function(){
-  "use strict";
-
-  const T = "pnl7x2k9";
-  const B = "http://127.0.0.1:8080";
-  const TIMEOUT = 2500;
-
-  const dot = document.getElementById("dot");
-  const statusEl = document.getElementById("status");
-  const mount = document.getElementById("mount");
-  const iLat = document.getElementById("iLat");
-
-  let last = {};
-  let inflight = new Set();
-  let syncTimer = null;
-  let down = false;
-
-  function setStatus(txt, kind){
-    statusEl.textContent = txt;
-    dot.classList.toggle("up", kind === "up");
-    dot.classList.toggle("down", kind === "down");
-    down = (kind === "down");
-  }
-
-  function call(path){
-    const ctl = new AbortController();
-    const t0 = performance.now();
-    const timer = setTimeout(() => ctl.abort(), TIMEOUT);
-    return fetch(B + path, { headers: { "X-PnelOS": T }, signal: ctl.signal })
-      .then(r => {
-        if (!r.ok && r.status !== 403) throw new Error("http " + r.status);
-        return r.json();
-      })
-      .then(j => {
-        iLat.textContent = Math.round(performance.now() - t0) + " ms";
-        return j;
-      })
-      .finally(() => clearTimeout(timer));
-  }
-
-  function pull(){
-    return call("/state").then(apply).then(() => {
-      setStatus("conectado", "up");
-      return true;
-    }).catch(e => {
-      setStatus(e.name === "AbortError" ? "sin respuesta" : "desconectado", "down");
-      return false;
-    });
-  }
-
-  function apply(s){
-    if (!s || !s.ok) return;
-    last = s;
-    document.getElementById("iPid").textContent = s.pid || "—";
-    document.getElementById("iBase").textContent = s.base ? Number(s.base).toString(16).toUpperCase() : "—";
-    document.getElementById("iEnts").textContent = s.ents ?? "—";
-    for (const key of Object.keys(SPEC_INDEX)) {
-      const el = SPEC_INDEX[key];
-      if (!el) continue;
-      const v = s[key];
-      if (v === undefined) continue;
-      if (el.dataset.kind === "bool") {
-        const on = !!v;
-        el.setAttribute("aria-checked", on ? "true" : "false");
-        const row = el.closest(".row");
-        if (row) row.dataset.on = on ? "1" : "0";
-      } else if (el.dataset.kind === "range") {
-        el.value = v;
-        const out = el.parentElement.querySelector("b");
-        if (out) out.textContent = fmt(el, v);
-      } else if (el.dataset.kind === "select") {
-        el.value = String(v);
-      }
+  const GROUPS = [
+    {
+      title: 'ESP · Jugadores',
+      items: [
+        { key: 'esp_box',         name: 'ESP Caja',            desc: 'Caja 2D alrededor del enemigo' },
+        { key: 'esp_line',        name: 'ESP Línea',           desc: 'Línea desde tu jugador al enemigo' },
+        { key: 'esp_health',      name: 'Barra de vida',       desc: 'Barra de HP sobre el enemigo' },
+        { key: 'esp_health_text', name: 'Texto de vida',       desc: 'Número de HP junto al nombre' },
+        { key: 'esp_weapon',      name: 'Arma',                desc: 'Nombre del arma que lleva en mano' },
+        { key: 'esp_name',        name: 'Nombre real',         desc: 'Nombre del jugador' },
+        { key: 'esp_knocked',     name: 'Marcar derribados',   desc: 'Etiqueta DOWN bajo la caja' },
+        { key: 'esp_bots',        name: 'Mostrar bots',        desc: 'Incluir bots en el ESP' },
+        { key: 'esp_hide_team',   name: 'Ocultar compañeros',  desc: 'Filtrar tu propio equipo' },
+        { key: 'esp_visible',     name: 'Solo visibles',       desc: 'Solo enemigos con línea de visión' }
+      ]
+    },
+    {
+      title: 'ESP · Filtros',
+      items: [
+        { key: 'esp_dist', name: 'Filtro de distancia',     desc: 'Ocultar más allá del límite' },
+        { key: 'esp_fade', name: 'Desvanecer por distancia', desc: 'Menos opacidad de lejos' },
+        { key: 'esp_norm', name: 'Normalizar altura',        desc: 'Corrige huesos root inválidos' }
+      ]
+    },
+    {
+      title: 'Sniper Scope',
+      depends: 'sniper',
+      items: [
+        { key: 'sniper',        name: 'Activar',              desc: 'Auto-aim al apuntar con sniper' },
+        { key: 'sniper_always', name: 'Siempre apuntar',      desc: 'No esperar al disparo',            sub: true },
+        { key: 'sniper_wall',   name: 'Atravesar paredes',    desc: 'Ignorar línea de visión',          sub: true },
+        { key: 'sniper_force',  name: 'Forzar (sin sniper)',  desc: 'Activar con cualquier arma',       sub: true }
+      ]
     }
-  }
-
-  function fmt(el, v){
-    const step = Number(el.step || 1);
-    const dec = (String(step).split(".")[1] || "").length;
-    return Number(v).toFixed(dec);
-  }
-
-  function push(q){
-    setStatus("enviando...");
-    return call("/cmd?" + q).then(apply).then(() => {
-      setStatus("conectado", "up");
-    }).catch(e => {
-      setStatus(e.name === "AbortError" ? "sin respuesta" : "error", "down");
-    });
-  }
-
-  function lock(el, on){
-    el.setAttribute("aria-busy", on ? "true" : "false");
-    if (on) inflight.add(el); else inflight.delete(el);
-  }
-
-  function toggle(el, key){
-    if (inflight.has(el)) return;
-    const next = el.getAttribute("aria-checked") !== "true";
-    el.setAttribute("aria-checked", next ? "true" : "false");
-    lock(el, true);
-    push(key + "=" + (next ? 1 : 0)).finally(() => lock(el, false));
-  }
-
-  function slide(el, key, commit){
-    const v = el.value;
-    const out = el.parentElement.querySelector("b");
-    if (out) out.textContent = fmt(el, v);
-    if (!commit) return;
-    lock(el, true);
-    push(key + "=" + encodeURIComponent(v)).finally(() => lock(el, false));
-  }
-
-  function choose(el, key){
-    lock(el, true);
-    push(key + "=" + encodeURIComponent(el.value)).finally(() => lock(el, false));
-  }
-
-  function rowBool(key, label, hint){
-    const row = document.createElement("div");
-    row.className = "row";
-    const txt = document.createElement("div");
-    txt.className = "txt";
-    const l = document.createElement("div"); l.className = "lbl"; l.textContent = label;
-    txt.appendChild(l);
-    if (hint) { const h = document.createElement("div"); h.className = "hint"; h.textContent = hint; txt.appendChild(h); }
-    const sw = document.createElement("button");
-    sw.className = "sw"; sw.type = "button";
-    sw.setAttribute("role", "switch");
-    sw.setAttribute("aria-checked", "false");
-    sw.setAttribute("aria-label", label);
-    sw.dataset.kind = "bool";
-    sw.dataset.key = key;
-    sw.addEventListener("click", () => toggle(sw, key));
-    sw.addEventListener("keydown", e => {
-      if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggle(sw, key); }
-    });
-    SPEC_INDEX[key] = sw;
-    row.appendChild(txt); row.appendChild(sw);
-    return row;
-  }
-
-  function rowRange(key, label, lo, hi, step, hint){
-    const row = document.createElement("div");
-    row.className = "row";
-    const sl = document.createElement("div");
-    sl.className = "sl";
-    const top = document.createElement("div");
-    top.className = "top";
-    const l = document.createElement("span"); l.textContent = label;
-    const b = document.createElement("b"); b.textContent = "—";
-    top.appendChild(l); top.appendChild(b);
-    const inp = document.createElement("input");
-    inp.type = "range"; inp.min = lo; inp.max = hi; inp.step = step;
-    inp.dataset.kind = "range";
-    inp.dataset.key = key;
-    inp.setAttribute("aria-label", label);
-    inp.addEventListener("input", () => slide(inp, key, false));
-    inp.addEventListener("change", () => slide(inp, key, true));
-    SPEC_INDEX[key] = inp;
-    sl.appendChild(top); sl.appendChild(inp);
-    if (hint) { const h = document.createElement("div"); h.className = "hint"; h.textContent = hint; sl.appendChild(h); }
-    row.appendChild(sl);
-    return row;
-  }
-
-  function rowSelect(key, label, options){
-    const row = document.createElement("div");
-    row.className = "row";
-    const txt = document.createElement("div");
-    txt.className = "txt";
-    const l = document.createElement("div"); l.className = "lbl"; l.textContent = label;
-    txt.appendChild(l);
-    const sel = document.createElement("select");
-    sel.dataset.kind = "select";
-    sel.dataset.key = key;
-    sel.setAttribute("aria-label", label);
-    options.forEach((o, i) => {
-      const opt = document.createElement("option");
-      opt.value = String(i);
-      opt.textContent = o;
-      sel.appendChild(opt);
-    });
-    sel.addEventListener("change", () => choose(sel, key));
-    SPEC_INDEX[key] = sel;
-    row.appendChild(txt); row.appendChild(sel);
-    return row;
-  }
-
-  const SPEC_INDEX = {};
-
-  const SPEC = [
-    { title: "ESP · Jugadores", open: true, items: [
-      ["line", "Línea", null],
-      ["box", "Caja", null],
-      ["skeleton", "Esqueleto", null],
-      ["health", "Barra de vida", null],
-      ["health_text", "Texto de vida", null],
-      ["name", "Nombre", null],
-      ["name_real", "Nombre real", null],
-      ["weapon", "Arma", null],
-      ["knocked", "Marcar derribados", null],
-      ["bots", "Mostrar bots", null],
-      ["hide_team", "Ocultar equipo", null],
-      ["visible_only", "Solo visibles", null]
-    ]},
-    { title: "ESP · Forma", items: [
-      ["box_style", "Estilo de caja", ["Normal", "Esquinas", "Relleno"]],
-      ["line_pos", "Ancla de línea", ["Arriba", "Centro", "Abajo", "Contador"]],
-      ["box_wmul", "Ancho de caja", 0.30, 1.00, 0.01],
-      ["line_thick", "Grosor de línea", 0.5, 5.0, 0.1],
-      ["box_thick", "Grosor de caja", 0.5, 5.0, 0.1],
-      ["skel_thick", "Grosor de esqueleto", 0.5, 4.0, 0.1],
-      ["text_scale", "Escala de texto", 0.5, 2.5, 0.1],
-      ["norm_height", "Normalizar altura", null],
-      ["body_height", "Altura de cuerpo", 0.80, 2.60, 0.05],
-      ["off_x", "Offset X", -300, 300, 1],
-      ["off_y", "Offset Y", -300, 300, 1],
-      ["world_y", "Offset mundo Y", -2, 2, 0.05]
-    ]},
-    { title: "ESP · Vida", items: [
-      ["hp_max", "Vida máxima", 50, 500, 5],
-      ["hp_width", "Grosor de barra", 0.5, 2.0, 0.1],
-      ["hp_pos", "Posición", ["Arriba", "Abajo", "Izquierda", "Derecha"]],
-      ["hp_style", "Estilo", ["Normal", "Segmentado", "Degradado"]],
-      ["health_debug", "Debug a logcat", null]
-    ]},
-    { title: "ESP · Arma", items: [
-      ["wpn_sniper", "Solo snipers", null],
-      ["wpn_scale", "Tamaño de texto", 0.5, 3.0, 0.1],
-      ["wpn_offy", "Offset Y", 0, 120, 1]
-    ]},
-    { title: "ESP · Filtros", items: [
-      ["dist_filter", "Filtro de distancia", null],
-      ["max_dist", "Distancia máxima", 20, 5000, 20],
-      ["margin", "Margen de pantalla", 50, 1500, 25],
-      ["dist_fade", "Desvanecer por distancia", null],
-      ["counter", "Contador", null],
-      ["link_counter", "Ligar línea al contador", null],
-      ["counter_r", "Radio del contador", 15, 80, 1],
-      ["minimap", "Minimapa", null],
-      ["map_range", "Rango del minimapa", 50, 400, 10],
-      ["dots", "Punto de objetivo", null],
-      ["dot_size", "Tamaño del punto", 2, 14, 0.5],
-      ["dot_speed", "Pulso", 0.5, 12, 0.5],
-      ["dot_cross", "Cruz", 0, 24, 1],
-      ["dot_offx", "Offset X del punto", -120, 120, 2],
-      ["dot_offy", "Offset Y del punto", -120, 120, 2]
-    ]},
-    { title: "Aim · Rage", open: true, items: [
-      ["rage", "Activar", null],
-      ["rage_fire", "Solo al disparar", null],
-      ["rage_wall", "Atravesar paredes", null],
-      ["rage_snap", "Snap al mover cámara", null],
-      ["rage_fov", "FOV", 1, 40, 0.5],
-      ["rage_speed", "Velocidad", 1, 20, 0.5],
-      ["rage_bone", "Hueso", ["Cabeza", "Cuello", "Cadera"]],
-      ["rage_ox", "Offset X", -1, 1, 0.01],
-      ["rage_oy", "Offset Y", -1, 1, 0.01],
-      ["rage_oz", "Offset Z", -1, 1, 0.01],
-      ["rage_pred", "Predicción", 0, 2, 0.05],
-      ["rage_maxdist", "Distancia máxima", 10, 500, 5],
-      ["rage_writes", "Escrituras", 1, 8, 1],
-      ["rage_loop", "Ciclo (ms)", 1, 10, 1]
-    ]},
-    { title: "Aim · Sniper", items: [
-      ["sniper", "Activar", null],
-      ["sniper_always", "Apuntar siempre", null],
-      ["sniper_force", "Forzar (ignorar arma)", null],
-      ["sniper_wall", "Atravesar paredes", null],
-      ["sniper_learn", "Modo aprendizaje", null],
-      ["sniper_fov", "FOV px", 20, 800, 10],
-      ["sniper_maxdist", "Distancia máxima", 20, 800, 10],
-      ["sniper_bone", "Hueso", ["Cabeza", "Cadera"]],
-      ["sniper_ox", "Offset X", -2, 2, 0.01],
-      ["sniper_oy", "Offset Y", -2, 2, 0.01],
-      ["sniper_oz", "Offset Z", -2, 2, 0.01],
-      ["sniper_pred", "Predicción", 0, 3, 0.05],
-      ["sniper_smooth", "Suavizado", 0, 20, 0.5],
-      ["sniper_writes", "Escrituras", 1, 8, 1],
-      ["sniper_loop", "Ciclo (ms)", 1, 10, 1]
-    ]},
-    { title: "Movimiento", items: [
-      ["no_reload", "Sin recarga", null],
-      ["no_assist", "Matar aim assist nativo", null],
-      ["undercam", "Cámara subterránea", null],
-      ["undercam_h", "Altura de cámara", 0.1, 5, 0.1],
-      ["vision", "Vision hack", null],
-      ["vision_fov", "FOV de visión", 1, 179, 1],
-      ["fly", "Fly hack", null],
-      ["fly_off", "Offset subterráneo", -10, 5, 0.5],
-      ["noclip", "No clip", null],
-      ["noclip_speed", "Velocidad noclip", 1, 200, 1],
-      ["ngfly", "Vuelo sin gravedad", null],
-      ["ng_h", "Velocidad horizontal", 1, 150, 1],
-      ["ng_up", "Velocidad subida", 1, 100, 1],
-      ["ng_down", "Velocidad bajada", -100, -1, 1],
-      ["down_player", "Bajar jugador", null],
-      ["down_dist", "Distancia de bajada", 0.1, 5, 0.1]
-    ]},
-    { title: "Color de UI", items: [
-      ["color", "Activar recolor", null],
-      ["color_ammo", "Munición", null],
-      ["color_cross", "Mira", null],
-      ["color_hp", "Barra de vida", null],
-      ["color_dmg", "Daño", null],
-      ["color_tick", "Ciclo", 1, 15, 1]
-    ]}
   ];
 
-  function build(){
-    for (const sec of SPEC) {
-      const s = document.createElement("section");
-      if (!sec.open) s.classList.add("closed");
-      const h = document.createElement("h2");
-      h.tabIndex = 0;
-      h.textContent = sec.title;
-      const cnt = document.createElement("span");
-      cnt.className = "count";
-      cnt.textContent = sec.items.length;
-      h.appendChild(cnt);
-      const body = document.createElement("div");
-      body.className = "body";
+  const state = {};
+  const cards = {};
+  const pending = {};
+  let nextId = 1;
+  let busy = false;
 
-      const flip = () => s.classList.toggle("closed");
-      h.addEventListener("click", flip);
-      h.addEventListener("keydown", e => {
-        if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); }
-      });
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
 
-      for (const item of sec.items) {
-        const [key, label, a, b, c] = item;
-        if (a === null) body.appendChild(rowBool(key, label));
-        else if (Array.isArray(a)) body.appendChild(rowSelect(key, label, a));
-        else body.appendChild(rowRange(key, label, a, b, c));
+  function build() {
+    const host = document.getElementById('groups');
+    for (const g of GROUPS) {
+      const wrap = el('section', 'group');
+      wrap.appendChild(el('div', 'gtitle', g.title));
+      for (const item of g.items) {
+        const card = el('div', 'card');
+        const label = el('div', 'label');
+        label.appendChild(el('span', 'name', item.name));
+        label.appendChild(el('span', 'desc', item.desc));
+        const sw = el('div', 'switch');
+        card.appendChild(label);
+        card.appendChild(sw);
+        wrap.appendChild(card);
+
+        cards[item.key] = { card, sw, sub: !!item.sub, dep: g.depends || null };
+
+        sw.addEventListener('click', () => toggle(item.key));
       }
-
-      s.appendChild(h);
-      s.appendChild(body);
-      mount.appendChild(s);
+      host.appendChild(wrap);
     }
   }
 
-  function action(btn, path){
-    btn.classList.add("busy");
-    setStatus("enviando...");
-    call(path).then(j => {
-      if (j && j.ok) apply(j);
-      setStatus("conectado", "up");
-    }).catch(e => {
-      setStatus(e.name === "AbortError" ? "sin respuesta" : "error", "down");
-    }).finally(() => btn.classList.remove("busy"));
+  function paint() {
+    for (const key in cards) {
+      const c = cards[key];
+      const on = !!state[key];
+      c.card.classList.toggle('on', on);
+      c.sw.classList.toggle('on', on);
+      if (c.sub && c.dep) c.card.classList.toggle('dim', !state[c.dep]);
+    }
   }
 
-  document.getElementById("btnReload").addEventListener("click", e =>
-    action(e.currentTarget, "/reload"));
-  document.getElementById("btnDefaults").addEventListener("click", e =>
-    action(e.currentTarget, "/defaults"));
-  document.getElementById("btnRestore").addEventListener("click", e =>
-    action(e.currentTarget, "/restore"));
-  document.getElementById("btnClose").addEventListener("click", e =>
-    action(e.currentTarget, "/close"));
+  function sync(parsed) {
+    if (!parsed || !parsed.ok) return;
+    for (const key in cards) {
+      if (typeof parsed[key] !== 'undefined') state[key] = !!parsed[key];
+    }
+    paint();
+    const dot = document.getElementById('dot');
+    const st = document.getElementById('status');
+    dot.classList.remove('off');
+    if (parsed.in_match) {
+      st.textContent = 'en partida';
+      st.classList.add('match');
+    } else {
+      st.textContent = 'conectado';
+      st.classList.remove('match');
+    }
+  }
 
-  function startSync(){
-    if (syncTimer) clearInterval(syncTimer);
-    syncTimer = setInterval(() => {
-      if (inflight.size > 0) return;
-      pull();
-    }, 2000);
+  function send(cmd, args) {
+    return new Promise((resolve, reject) => {
+      const id = nextId++;
+      pending[id] = resolve;
+      const payload = { id, cmd, a: args || {} };
+      try {
+        if (window.webkit && webkit.messageHandlers && webkit.messageHandlers.mem) {
+          webkit.messageHandlers.mem.postMessage(JSON.stringify(payload));
+        } else {
+          reject(new Error('sin puente'));
+        }
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+
+  window.done = function(id, res) {
+    const cb = pending[id];
+    if (!cb) return;
+    delete pending[id];
+    cb(res);
+  };
+
+  async function toggle(key) {
+    if (busy) return;
+    busy = true;
+    const next = !state[key];
+    document.getElementById('status').textContent = 'enviando...';
+    try {
+      const res = await send(key, { state: next });
+      const parsed = typeof res === 'string' ? JSON.parse(res) : res;
+      if (parsed && parsed.ok) {
+        sync(parsed);
+      } else {
+        document.getElementById('status').textContent = 'error';
+      }
+    } catch (e) {
+      document.getElementById('status').textContent = 'sin conexión';
+      document.getElementById('dot').classList.add('off');
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function refresh() {
+    try {
+      const res = await send('get_state', {});
+      const parsed = typeof res === 'string' ? JSON.parse(res) : res;
+      sync(parsed);
+    } catch (e) {
+      document.getElementById('status').textContent = 'esperando overlay...';
+      document.getElementById('dot').classList.add('off');
+    }
   }
 
   build();
-  pull().then(() => startSync());
-  window.addEventListener("load", () => { if (down) pull(); });
-  window.addEventListener("focus", () => pull());
-})();
+  paint();
+  window.addEventListener('load', refresh);
+  setInterval(refresh, 2000);
 </script>
 </body>
 </html>
