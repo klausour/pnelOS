@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Panel ESP</title>
+<title>Panel</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     background: #0a0c10; color: #e8e9f0;
     font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
-    min-height: 100vh; padding: 24px 16px 48px;
+    min-height: 100vh; padding: 20px 14px 90px;
     -webkit-user-select: none; user-select: none;
   }
   header {
-    max-width: 480px; margin: 0 auto 20px;
+    max-width: 480px; margin: 0 auto 16px;
     display: flex; align-items: center; gap: 12px;
   }
   header .dot {
@@ -22,175 +22,285 @@
     transition: background .2s, box-shadow .2s;
   }
   header .dot.off { background: #6b7185; box-shadow: none; }
-  header h1 { font-size: 18px; font-weight: 600; }
-  header .sub { color: #6b7185; font-size: 12px; margin-left: auto; text-align: right; }
+  header h1 { font-size: 17px; font-weight: 600; }
+  header .sub { color: #6b7185; font-size: 12px; margin-left: auto; text-align: right; line-height: 1.3; }
   header .sub.match { color: #40e07a; }
 
-  .group { max-width: 480px; margin: 0 auto 22px; }
+  nav {
+    max-width: 480px; margin: 0 auto 16px;
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  nav button {
+    flex: 0 0 auto; padding: 9px 15px; border-radius: 10px;
+    background: #141824; border: 1px solid #1f2433; color: #8b91a6;
+    font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s;
+  }
+  nav button.on { background: #6a5cff; border-color: #6a5cff; color: #fff; }
+
+  .group { max-width: 480px; margin: 0 auto 20px; display: none; }
+  .group.active { display: block; }
   .group > .gtitle {
     font-size: 11px; text-transform: uppercase; letter-spacing: 1.1px;
-    color: #6a5cff; font-weight: 700; margin: 0 4px 8px;
+    color: #6a5cff; font-weight: 700; margin: 14px 4px 8px;
   }
+  .group > .gtitle:first-child { margin-top: 0; }
 
   .card {
     background: #121520; border: 1px solid #1f2433; border-radius: 14px;
-    padding: 14px 18px; display: flex; align-items: center;
+    padding: 13px 16px; display: flex; align-items: center;
     justify-content: space-between; transition: border-color .2s, opacity .2s;
     margin-bottom: 8px;
   }
   .card.on { border-color: #6a5cff; box-shadow: 0 0 0 1px #6a5cff33; }
-  .card.dim { opacity: .42; }
-  .card .label { display: flex; flex-direction: column; padding-right: 14px; }
-  .card .label .name { font-size: 15px; font-weight: 600; }
-  .card .label .desc { font-size: 12px; color: #7a8096; margin-top: 2px; }
+  .card.dim { opacity: .4; }
+  .card .label { display: flex; flex-direction: column; padding-right: 12px; }
+  .card .label .name { font-size: 14px; font-weight: 600; }
+  .card .label .desc { font-size: 11.5px; color: #7a8096; margin-top: 2px; }
 
   .switch {
-    position: relative; width: 54px; height: 30px; border-radius: 15px;
+    position: relative; width: 52px; height: 29px; border-radius: 15px;
     background: #2a2f42; cursor: pointer; transition: background .2s; flex-shrink: 0;
   }
   .switch::after {
     content: ""; position: absolute; top: 3px; left: 3px;
-    width: 24px; height: 24px; border-radius: 50%;
+    width: 23px; height: 23px; border-radius: 50%;
     background: #e8e9f0; transition: transform .2s;
   }
   .switch.on { background: #6a5cff; }
-  .switch.on::after { transform: translateX(24px); }
+  .switch.on::after { transform: translateX(23px); }
 
   .slider-card {
     background: #121520; border: 1px solid #1f2433; border-radius: 14px;
-    padding: 13px 18px 15px; margin-bottom: 8px;
-    transition: opacity .2s;
+    padding: 12px 16px 14px; margin-bottom: 8px; transition: opacity .2s;
   }
-  .slider-card.dim { opacity: .42; }
-  .slider-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 9px; }
-  .slider-head .name { font-size: 14px; font-weight: 600; }
-  .slider-head .val {
-    font-size: 13px; font-variant-numeric: tabular-nums;
-    color: #6a5cff; font-weight: 700;
-  }
+  .slider-card.dim { opacity: .4; }
+  .slider-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .slider-head .name { font-size: 13.5px; font-weight: 600; }
+  .slider-head .val { font-size: 13px; font-variant-numeric: tabular-nums; color: #6a5cff; font-weight: 700; }
   input[type=range] {
     -webkit-appearance: none; appearance: none;
-    width: 100%; height: 4px; border-radius: 2px;
-    background: #2a2f42; outline: none;
+    width: 100%; height: 4px; border-radius: 2px; background: #2a2f42; outline: none;
   }
   input[type=range]::-webkit-slider-thumb {
     -webkit-appearance: none; appearance: none;
-    width: 22px; height: 22px; border-radius: 50%;
-    background: #6a5cff; border: 3px solid #121520;
-    box-shadow: 0 0 0 1px #6a5cff66; cursor: pointer;
-  }
-  input[type=range]::-moz-range-thumb {
-    width: 18px; height: 18px; border-radius: 50%;
-    background: #6a5cff; border: 3px solid #121520; cursor: pointer;
+    width: 21px; height: 21px; border-radius: 50%;
+    background: #6a5cff; border: 3px solid #121520; box-shadow: 0 0 0 1px #6a5cff66;
   }
 
   .chips { display: flex; gap: 6px; flex-wrap: wrap; }
   .chip {
-    padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
-    background: #1a1e2c; border: 1px solid #232838; color: #8b91a6; cursor: pointer;
-    transition: all .15s;
+    padding: 8px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+    background: #1a1e2c; border: 1px solid #232838; color: #8b91a6;
+    cursor: pointer; transition: all .15s;
   }
   .chip.on { background: #6a5cff; border-color: #6a5cff; color: #fff; }
 
-  footer {
-    max-width: 480px; margin: 28px auto 0;
-    text-align: center; font-size: 11px; color: #4c5166;
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .pad button {
+    padding: 15px 0; border-radius: 11px; background: #1a1e2c;
+    border: 1px solid #232838; color: #c9cde0; font-size: 14px;
+    font-weight: 700; cursor: pointer; touch-action: none;
   }
+  .pad button:active, .pad button.held { background: #6a5cff; border-color: #6a5cff; color: #fff; }
+
+  .row2 { display: flex; gap: 8px; }
+  .row2 > * { flex: 1; }
+
+  .btn {
+    width: 100%; padding: 13px; border-radius: 12px; font-size: 14px;
+    font-weight: 700; cursor: pointer; border: 1px solid #232838;
+    background: #1a1e2c; color: #c9cde0; margin-bottom: 8px;
+  }
+  .btn.danger { background: #3a1418; border-color: #5c1f26; color: #ff9aa2; }
+  .btn.go { background: #14301c; border-color: #1f5c33; color: #7dffa8; }
+
+  .kv { display: flex; justify-content: space-between; font-size: 12.5px; padding: 7px 2px; border-bottom: 1px solid #171b26; }
+  .kv span:last-child { font-variant-numeric: tabular-nums; color: #aab0c6; }
+
+  footer { max-width: 480px; margin: 24px auto 0; text-align: center; font-size: 11px; color: #4c5166; }
 </style>
 </head>
 <body>
 
 <header>
   <div class="dot off" id="dot"></div>
-  <h1>ESP Panel</h1>
+  <h1 id="title">Panel</h1>
   <div class="sub" id="status">conectando...</div>
 </header>
 
+<nav id="nav"></nav>
 <main id="groups"></main>
-
 <footer>pnelOS · panel local</footer>
 
 <script>
+  const TABS = [
+    { id: 'aim',   label: 'Aim' },
+    { id: 'esp',   label: 'ESP' },
+    { id: 'move',  label: 'Move' },
+    { id: 'color', label: 'Color' },
+    { id: 'sys',   label: 'Sistema' }
+  ];
+
   const BOOLS = [
-    { g: 'ESP · Jugadores', key: 'esp_box',         name: 'ESP Caja',           desc: 'Caja 2D alrededor del enemigo' },
-    { g: 'ESP · Jugadores', key: 'esp_line',        name: 'ESP Línea',          desc: 'Línea desde tu jugador al enemigo' },
-    { g: 'ESP · Jugadores', key: 'esp_health',      name: 'Barra de vida',      desc: 'Barra de HP sobre el enemigo' },
-    { g: 'ESP · Jugadores', key: 'esp_health_text', name: 'Texto de vida',      desc: 'Número de HP junto al nombre' },
-    { g: 'ESP · Jugadores', key: 'esp_weapon',      name: 'Arma',               desc: 'Nombre del arma que lleva en mano' },
-    { g: 'ESP · Jugadores', key: 'esp_name',        name: 'Nombre real',        desc: 'Nombre del jugador' },
-    { g: 'ESP · Jugadores', key: 'esp_knocked',     name: 'Marcar derribados',  desc: 'Etiqueta DOWN bajo la caja' },
-    { g: 'ESP · Jugadores', key: 'esp_bots',        name: 'Mostrar bots',       desc: 'Incluir bots en el ESP' },
-    { g: 'ESP · Jugadores', key: 'esp_hide_team',   name: 'Ocultar compañeros', desc: 'Filtrar tu propio equipo' },
-    { g: 'ESP · Jugadores', key: 'esp_visible',     name: 'Solo visibles',      desc: 'Solo enemigos con línea de visión' },
+    { t: 'aim', g: 'Rage', key: 'rage',           name: 'Activar Rage',      desc: 'Aimbot agresivo al disparar' },
+    { t: 'aim', g: 'Rage', key: 'rage_fireonly',  name: 'Solo al disparar',  desc: 'Ignorar si no hay fuego', sub: 'rage' },
+    { t: 'aim', g: 'Rage', key: 'rage_wall',      name: 'Atravesar paredes', desc: 'Ignorar línea de visión', sub: 'rage' },
+    { t: 'aim', g: 'Rage', key: 'rage_snap',      name: 'Snap al mover',     desc: 'Corrección instantánea con cámara en movimiento', sub: 'rage' },
 
-    { g: 'ESP · Filtros', key: 'esp_dist',  name: 'Filtro de distancia',     desc: 'Ocultar más allá del límite' },
-    { g: 'ESP · Filtros', key: 'esp_fade',  name: 'Desvanecer por distancia', desc: 'Menos opacidad de lejos' },
-    { g: 'ESP · Filtros', key: 'esp_norm',  name: 'Normalizar altura',        desc: 'Corrige huesos root inválidos' },
+    { t: 'aim', g: 'Sniper', key: 'sniper',        name: 'Activar Sniper',      desc: 'Auto-aim al apuntar con sniper' },
+    { t: 'aim', g: 'Sniper', key: 'sniper_always', name: 'Siempre apuntar',     desc: 'No esperar al disparo', sub: 'sniper' },
+    { t: 'aim', g: 'Sniper', key: 'sniper_wall',   name: 'Atravesar paredes',   desc: 'Ignorar línea de visión', sub: 'sniper' },
+    { t: 'aim', g: 'Sniper', key: 'sniper_force',  name: 'Forzar sin sniper',   desc: 'Activar con cualquier arma', sub: 'sniper' },
+    { t: 'aim', g: 'Sniper', key: 'sniper_learn',  name: 'Modo aprendizaje',    desc: 'Loggear IDs por logcat', sub: 'sniper' },
 
-    { g: 'ESP · Counter', key: 'esp_counter', name: 'Contador',      desc: 'Círculo con el total dibujado' },
-    { g: 'ESP · Counter', key: 'esp_link',    name: 'Anclar líneas', desc: 'Líneas salen del contador' },
+    { t: 'aim', g: 'Sistema de aim', key: 'aimassist_off', name: 'Matar aim assist nativo', desc: 'Apaga el asist del juego para que no pelee' },
 
-    { g: 'ESP · Arma', key: 'esp_wsniper', name: 'Solo snipers', desc: 'Mostrar únicamente armas de francotirador' },
+    { t: 'esp', g: 'Jugadores', key: 'esp_box',         name: 'Caja',              desc: 'Caja 2D alrededor del enemigo' },
+    { t: 'esp', g: 'Jugadores', key: 'esp_line',        name: 'Línea',             desc: 'Línea desde el ancla al enemigo' },
+    { t: 'esp', g: 'Jugadores', key: 'esp_skeleton',    name: 'Esqueleto',         desc: 'Huesos del cuerpo' },
+    { t: 'esp', g: 'Jugadores', key: 'esp_health',      name: 'Barra de vida',     desc: 'Barra de HP' },
+    { t: 'esp', g: 'Jugadores', key: 'esp_health_text', name: 'Texto de vida',     desc: 'Número de HP' },
+    { t: 'esp', g: 'Jugadores', key: 'esp_weapon',      name: 'Arma',              desc: 'Nombre del arma en mano' },
+    { t: 'esp', g: 'Jugadores', key: 'esp_name',        name: 'Nombre',            desc: 'Nombre del jugador' },
+    { t: 'esp', g: 'Jugadores', key: 'esp_namereal',    name: 'Nombre real',       desc: 'Leer el nombre del objeto' },
+    { t: 'esp', g: 'Jugadores', key: 'esp_knocked',     name: 'Marcar derribados', desc: 'Etiqueta DOWN' },
+    { t: 'esp', g: 'Jugadores', key: 'esp_bots',        name: 'Mostrar bots',      desc: 'Incluir bots' },
+    { t: 'esp', g: 'Jugadores', key: 'esp_hide_team',   name: 'Ocultar compañeros',desc: 'Filtrar tu equipo' },
+    { t: 'esp', g: 'Jugadores', key: 'esp_visible',     name: 'Solo visibles',     desc: 'Solo con línea de visión' },
 
-    { g: 'Sniper Scope', key: 'sniper',        name: 'Activar',             desc: 'Auto-aim al apuntar con sniper' },
-    { g: 'Sniper Scope', key: 'sniper_always', name: 'Siempre apuntar',     desc: 'No esperar al disparo', sub: 'sniper' },
-    { g: 'Sniper Scope', key: 'sniper_wall',   name: 'Atravesar paredes',   desc: 'Ignorar línea de visión', sub: 'sniper' },
-    { g: 'Sniper Scope', key: 'sniper_force',  name: 'Forzar sin sniper',   desc: 'Activar con cualquier arma', sub: 'sniper' },
-    { g: 'Sniper Scope', key: 'sniper_learn',  name: 'Modo aprendizaje',    desc: 'Loggear IDs de arma por logcat', sub: 'sniper' }
+    { t: 'esp', g: 'Ajustes', key: 'esp_norm',    name: 'Normalizar altura', desc: 'Corrige huesos root inválidos' },
+    { t: 'esp', g: 'Ajustes', key: 'esp_dist',    name: 'Filtro de distancia', desc: 'Ocultar más allá del límite' },
+    { t: 'esp', g: 'Ajustes', key: 'esp_fade',    name: 'Desvanecer de lejos', desc: 'Menos opacidad por distancia' },
+    { t: 'esp', g: 'Ajustes', key: 'esp_wsniper', name: 'Solo snipers (arma)', desc: 'Mostrar solo armas de francotirador' },
+
+    { t: 'esp', g: 'Counter', key: 'esp_counter', name: 'Contador',      desc: 'Círculo con el total dibujado' },
+    { t: 'esp', g: 'Counter', key: 'esp_link',    name: 'Anclar líneas', desc: 'Las líneas salen del contador' },
+
+    { t: 'esp', g: 'Extras', key: 'esp_minimap', name: 'Minimapa',        desc: 'Radar de enemigos cercanos' },
+    { t: 'esp', g: 'Extras', key: 'esp_dots',    name: 'Punto de objetivo', desc: 'Marca al target del aim' },
+    { t: 'esp', g: 'Extras', key: 'esp_debug',   name: 'Contadores debug', desc: 'Diagnóstico del pipeline' },
+    { t: 'esp', g: 'Extras', key: 'esp_health_debug', name: 'Debug de vida', desc: 'Log de HP por logcat' },
+
+    { t: 'move', g: 'Arma y cámara', key: 'noreload', name: 'No reload', desc: 'Recarga infinita' },
+    { t: 'move', g: 'Arma y cámara', key: 'undercam', name: 'Under cam', desc: 'Bajar la cámara' },
+    { t: 'move', g: 'Arma y cámara', key: 'vision',   name: 'Vision hack', desc: 'Ampliar FOV' },
+
+    { t: 'move', g: 'Vuelo', key: 'fly',    name: 'Fly hack',  desc: 'Bloquear altura bajo tierra' },
+    { t: 'move', g: 'Vuelo', key: 'ngfly',  name: 'No gravity',desc: 'Vuelo libre sin gravedad' },
+    { t: 'move', g: 'Vuelo', key: 'noclip', name: 'No clip',   desc: 'Atravesar todo' },
+
+    { t: 'move', g: 'Otros', key: 'downplayer', name: 'Down player', desc: 'Hundir al jugador en el suelo' },
+
+    { t: 'color', g: 'Recolor UI', key: 'color_en',     name: 'Activar',  desc: 'Pintar la UI del juego' },
+    { t: 'color', g: 'Recolor UI', key: 'color_ammo',   name: 'Munición', desc: 'Colores de balas', sub: 'color_en' },
+    { t: 'color', g: 'Recolor UI', key: 'color_cross',  name: 'Mira',     desc: 'Sprites de mira', sub: 'color_en' },
+    { t: 'color', g: 'Recolor UI', key: 'color_hp',     name: 'Barra HP', desc: 'Barra de vida', sub: 'color_en' },
+    { t: 'color', g: 'Recolor UI', key: 'color_damage', name: 'Daño',     desc: 'Colores de daño', sub: 'color_en' }
   ];
 
   const FLOATS = [
-    { g: 'ESP · Caja', key: 'esp_boxw',    name: 'Ancho de caja',   min: 0.30, max: 1.00, step: 0.01, fmt: v => v.toFixed(2) },
-    { g: 'ESP · Caja', key: 'esp_boxthk',  name: 'Grosor de caja',  min: 0.5,  max: 5.0,  step: 0.1,  fmt: v => v.toFixed(1) },
-    { g: 'ESP · Caja', key: 'esp_linethk', name: 'Grosor de línea', min: 0.5,  max: 5.0,  step: 0.1,  fmt: v => v.toFixed(1) },
+    { t: 'aim', g: 'Rage', key: 'rage_fov',     name: 'FOV', min: 1, max: 40, step: 0.5, fmt: v => v.toFixed(1) + '°', dep: 'rage' },
+    { t: 'aim', g: 'Rage', key: 'rage_speed',   name: 'Velocidad', min: 1, max: 20, step: 0.5, fmt: v => v.toFixed(1), dep: 'rage' },
+    { t: 'aim', g: 'Rage', key: 'rage_offx',    name: 'Offset X', min: -1, max: 1, step: 0.01, fmt: v => v.toFixed(2), dep: 'rage' },
+    { t: 'aim', g: 'Rage', key: 'rage_offy',    name: 'Offset Y', min: -1, max: 1, step: 0.01, fmt: v => v.toFixed(2), dep: 'rage' },
+    { t: 'aim', g: 'Rage', key: 'rage_offz',    name: 'Offset Z', min: -1, max: 1, step: 0.01, fmt: v => v.toFixed(2), dep: 'rage' },
+    { t: 'aim', g: 'Rage', key: 'rage_pred',    name: 'Predicción', min: 0, max: 2, step: 0.05, fmt: v => v.toFixed(2), dep: 'rage' },
+    { t: 'aim', g: 'Rage', key: 'rage_maxdist', name: 'Distancia máxima', min: 10, max: 500, step: 10, fmt: v => v.toFixed(0) + ' m', dep: 'rage' },
 
-    { g: 'ESP · Vida', key: 'esp_hpmax',   name: 'HP máximo',   min: 50, max: 500, step: 5,   fmt: v => v.toFixed(0) },
-    { g: 'ESP · Vida', key: 'esp_hpwidth', name: 'Ancho de barra', min: 0.5, max: 2, step: 0.1, fmt: v => v.toFixed(1) },
+    { t: 'aim', g: 'Sniper', key: 'fov',     name: 'FOV', min: 20, max: 800, step: 10, fmt: v => v.toFixed(0) + ' px', dep: 'sniper' },
+    { t: 'aim', g: 'Sniper', key: 'maxdist', name: 'Distancia máxima', min: 20, max: 800, step: 10, fmt: v => v.toFixed(0) + ' m', dep: 'sniper' },
+    { t: 'aim', g: 'Sniper', key: 'speed',   name: 'Suavizado', min: 0, max: 20, step: 0.5, fmt: v => v <= 1 ? 'instantáneo' : v.toFixed(1), dep: 'sniper' },
+    { t: 'aim', g: 'Sniper', key: 'pred',    name: 'Predicción', min: 0, max: 3, step: 0.05, fmt: v => v.toFixed(2), dep: 'sniper' },
+    { t: 'aim', g: 'Sniper', key: 'offx',    name: 'Offset X', min: -2, max: 2, step: 0.05, fmt: v => v.toFixed(2), dep: 'sniper' },
+    { t: 'aim', g: 'Sniper', key: 'offy',    name: 'Offset Y', min: -2, max: 2, step: 0.05, fmt: v => v.toFixed(2), dep: 'sniper' },
+    { t: 'aim', g: 'Sniper', key: 'offz',    name: 'Offset Z', min: -2, max: 2, step: 0.05, fmt: v => v.toFixed(2), dep: 'sniper' },
+    { t: 'aim', g: 'Sniper', key: 'writes',  name: 'Escrituras por tick', min: 1, max: 8, step: 1, fmt: v => v.toFixed(0), dep: 'sniper' },
+    { t: 'aim', g: 'Sniper', key: 'loop',    name: 'Intervalo de bucle', min: 1, max: 10, step: 1, fmt: v => v.toFixed(0) + ' ms', dep: 'sniper' },
 
-    { g: 'ESP · Geometría', key: 'esp_textscale', name: 'Escala de texto', min: 0.5, max: 2.5, step: 0.1, fmt: v => v.toFixed(1) },
-    { g: 'ESP · Geometría', key: 'esp_bodyh',     name: 'Altura de cuerpo', min: 0.8, max: 2.6, step: 0.05, fmt: v => v.toFixed(2) + ' m' },
-    { g: 'ESP · Geometría', key: 'esp_margin',    name: 'Margen de pantalla', min: 50, max: 1500, step: 10, fmt: v => v.toFixed(0) + ' px' },
-    { g: 'ESP · Geometría', key: 'esp_offx',      name: 'Offset X', min: -300, max: 300, step: 1, fmt: v => v.toFixed(0) + ' px' },
-    { g: 'ESP · Geometría', key: 'esp_offy',      name: 'Offset Y', min: -300, max: 300, step: 1, fmt: v => v.toFixed(0) + ' px' },
-    { g: 'ESP · Geometría', key: 'esp_worldy',    name: 'Offset mundo Y', min: -2, max: 2, step: 0.05, fmt: v => v.toFixed(2) + ' m' },
-    { g: 'ESP · Geometría', key: 'esp_maxdist',   name: 'Distancia máxima', min: 20, max: 5000, step: 20, fmt: v => v.toFixed(0) + ' m' },
+    { t: 'esp', g: 'Caja y línea', key: 'esp_boxw',    name: 'Ancho de caja', min: 0.3, max: 1, step: 0.01, fmt: v => v.toFixed(2) },
+    { t: 'esp', g: 'Caja y línea', key: 'esp_boxthk',  name: 'Grosor de caja', min: 0.5, max: 5, step: 0.1, fmt: v => v.toFixed(1) },
+    { t: 'esp', g: 'Caja y línea', key: 'esp_linethk', name: 'Grosor de línea', min: 0.5, max: 5, step: 0.1, fmt: v => v.toFixed(1) },
+    { t: 'esp', g: 'Caja y línea', key: 'esp_skelthk', name: 'Grosor de esqueleto', min: 0.5, max: 4, step: 0.1, fmt: v => v.toFixed(1) },
 
-    { g: 'ESP · Arma', key: 'esp_wscale', name: 'Tamaño de texto', min: 0.5, max: 3, step: 0.1, fmt: v => v.toFixed(1) },
-    { g: 'ESP · Arma', key: 'esp_woffy',  name: 'Offset Y', min: 0, max: 120, step: 1, fmt: v => v.toFixed(0) + ' px' },
-    { g: 'ESP · Arma', key: 'esp_cr', name: 'Rojo',  min: 0, max: 1, step: 0.05, fmt: v => v.toFixed(2) },
-    { g: 'ESP · Arma', key: 'esp_cg', name: 'Verde', min: 0, max: 1, step: 0.05, fmt: v => v.toFixed(2) },
-    { g: 'ESP · Arma', key: 'esp_cb', name: 'Azul',  min: 0, max: 1, step: 0.05, fmt: v => v.toFixed(2) },
+    { t: 'esp', g: 'Vida', key: 'esp_hpmax',   name: 'HP máximo', min: 50, max: 500, step: 5, fmt: v => v.toFixed(0) },
+    { t: 'esp', g: 'Vida', key: 'esp_hpwidth', name: 'Ancho de barra', min: 0.5, max: 2, step: 0.1, fmt: v => v.toFixed(1) },
 
-    { g: 'ESP · Counter', key: 'esp_counter_x', name: 'Posición X', min: -1, max: 4000, step: 5, fmt: v => v < 0 ? 'centro' : v.toFixed(0) },
-    { g: 'ESP · Counter', key: 'esp_counter_y', name: 'Posición Y', min: 0, max: 4000, step: 5, fmt: v => v.toFixed(0) },
-    { g: 'ESP · Counter', key: 'esp_counter_r', name: 'Radio', min: 15, max: 80, step: 1, fmt: v => v.toFixed(0) },
+    { t: 'esp', g: 'Geometría', key: 'esp_textscale', name: 'Escala de texto', min: 0.5, max: 2.5, step: 0.1, fmt: v => v.toFixed(1) },
+    { t: 'esp', g: 'Geometría', key: 'esp_bodyh',     name: 'Altura de cuerpo', min: 0.8, max: 2.6, step: 0.05, fmt: v => v.toFixed(2) + ' m' },
+    { t: 'esp', g: 'Geometría', key: 'esp_margin',    name: 'Margen de pantalla', min: 50, max: 1500, step: 10, fmt: v => v.toFixed(0) + ' px' },
+    { t: 'esp', g: 'Geometría', key: 'esp_offx',      name: 'Offset X', min: -300, max: 300, step: 1, fmt: v => v.toFixed(0) + ' px' },
+    { t: 'esp', g: 'Geometría', key: 'esp_offy',      name: 'Offset Y', min: -300, max: 300, step: 1, fmt: v => v.toFixed(0) + ' px' },
+    { t: 'esp', g: 'Geometría', key: 'esp_worldy',    name: 'Offset mundo Y', min: -2, max: 2, step: 0.05, fmt: v => v.toFixed(2) + ' m' },
+    { t: 'esp', g: 'Geometría', key: 'esp_maxdist',   name: 'Distancia máxima', min: 20, max: 5000, step: 20, fmt: v => v.toFixed(0) + ' m' },
 
-    { g: 'Sniper · Apuntado', key: 'fov',     name: 'FOV', min: 20, max: 800, step: 10, fmt: v => v.toFixed(0) + ' px', dep: 'sniper' },
-    { g: 'Sniper · Apuntado', key: 'maxdist', name: 'Distancia máxima', min: 20, max: 800, step: 10, fmt: v => v.toFixed(0) + ' m', dep: 'sniper' },
-    { g: 'Sniper · Apuntado', key: 'speed',   name: 'Suavizado', min: 0, max: 20, step: 0.5, fmt: v => v <= 1 ? 'instantáneo' : v.toFixed(1), dep: 'sniper' },
-    { g: 'Sniper · Apuntado', key: 'pred',    name: 'Predicción', min: 0, max: 3, step: 0.05, fmt: v => v.toFixed(2), dep: 'sniper' },
+    { t: 'esp', g: 'Arma', key: 'esp_wscale', name: 'Tamaño de texto', min: 0.5, max: 3, step: 0.1, fmt: v => v.toFixed(1) },
+    { t: 'esp', g: 'Arma', key: 'esp_woffy',  name: 'Offset Y', min: 0, max: 120, step: 1, fmt: v => v.toFixed(0) + ' px' },
 
-    { g: 'Sniper · Offsets', key: 'offx', name: 'Offset X', min: -2, max: 2, step: 0.05, fmt: v => v.toFixed(2), dep: 'sniper' },
-    { g: 'Sniper · Offsets', key: 'offy', name: 'Offset Y', min: -2, max: 2, step: 0.05, fmt: v => v.toFixed(2), dep: 'sniper' },
-    { g: 'Sniper · Offsets', key: 'offz', name: 'Offset Z', min: -2, max: 2, step: 0.05, fmt: v => v.toFixed(2), dep: 'sniper' },
+    { t: 'esp', g: 'Counter', key: 'esp_counter_x', name: 'Posición X', min: -1, max: 4000, step: 5, fmt: v => v < 0 ? 'centro' : v.toFixed(0) },
+    { t: 'esp', g: 'Counter', key: 'esp_counter_y', name: 'Posición Y', min: 0, max: 4000, step: 5, fmt: v => v.toFixed(0) },
+    { t: 'esp', g: 'Counter', key: 'esp_counter_r', name: 'Radio', min: 15, max: 80, step: 1, fmt: v => v.toFixed(0) },
 
-    { g: 'Sniper · Escritura', key: 'writes', name: 'Escrituras por tick', min: 1, max: 8, step: 1, fmt: v => v.toFixed(0), dep: 'sniper' },
-    { g: 'Sniper · Escritura', key: 'loop',   name: 'Intervalo de bucle', min: 1, max: 10, step: 1, fmt: v => v.toFixed(0) + ' ms', dep: 'sniper' }
+    { t: 'esp', g: 'Objetivo', key: 'esp_dot_size',  name: 'Tamaño', min: 2, max: 14, step: 0.5, fmt: v => v.toFixed(1) },
+    { t: 'esp', g: 'Objetivo', key: 'esp_dot_speed', name: 'Pulso', min: 0.5, max: 12, step: 0.5, fmt: v => v.toFixed(1) },
+    { t: 'esp', g: 'Objetivo', key: 'esp_dot_cross', name: 'Cruz', min: 0, max: 24, step: 1, fmt: v => v.toFixed(0) },
+    { t: 'esp', g: 'Objetivo', key: 'esp_dot_offx',  name: 'Offset X', min: -120, max: 120, step: 1, fmt: v => v.toFixed(0) },
+    { t: 'esp', g: 'Objetivo', key: 'esp_dot_offy',  name: 'Offset Y', min: -120, max: 120, step: 1, fmt: v => v.toFixed(0) },
+
+    { t: 'esp', g: 'Minimapa', key: 'esp_map_range', name: 'Rango', min: 50, max: 400, step: 10, fmt: v => v.toFixed(0) + ' m' },
+
+    { t: 'move', g: 'Cámara', key: 'undercam_h', name: 'Altura de cámara', min: 0.1, max: 5, step: 0.1, fmt: v => v.toFixed(2), dep: 'undercam' },
+    { t: 'move', g: 'Cámara', key: 'vision_fov', name: 'FOV', min: 1, max: 179, step: 1, fmt: v => v.toFixed(0) + '°', dep: 'vision' },
+
+    { t: 'move', g: 'Vuelo', key: 'fly_offset',   name: 'Offset bajo tierra', min: -10, max: 5, step: 0.1, fmt: v => v.toFixed(2), dep: 'fly' },
+    { t: 'move', g: 'Vuelo', key: 'noclip_speed', name: 'Velocidad noclip', min: 1, max: 200, step: 1, fmt: v => v.toFixed(0) + ' m/s', dep: 'noclip' },
+    { t: 'move', g: 'Vuelo', key: 'ng_h',         name: 'Velocidad horizontal', min: 1, max: 150, step: 1, fmt: v => v.toFixed(0), dep: 'ngfly' },
+    { t: 'move', g: 'Vuelo', key: 'ng_u',         name: 'Velocidad subida', min: 1, max: 100, step: 1, fmt: v => v.toFixed(0), dep: 'ngfly' },
+    { t: 'move', g: 'Vuelo', key: 'ng_d',         name: 'Velocidad bajada', min: -100, max: -1, step: 1, fmt: v => v.toFixed(0), dep: 'ngfly' },
+
+    { t: 'move', g: 'Down player', key: 'down_dist', name: 'Distancia', min: 0.1, max: 5, step: 0.05, fmt: v => v.toFixed(2) + ' m', dep: 'downplayer' },
+
+    { t: 'color', g: 'Color de UI', key: 'col_r', name: 'Rojo', min: 0, max: 1, step: 0.01, fmt: v => v.toFixed(2), dep: 'color_en' },
+    { t: 'color', g: 'Color de UI', key: 'col_g', name: 'Verde', min: 0, max: 1, step: 0.01, fmt: v => v.toFixed(2), dep: 'color_en' },
+    { t: 'color', g: 'Color de UI', key: 'col_b', name: 'Azul', min: 0, max: 1, step: 0.01, fmt: v => v.toFixed(2), dep: 'color_en' },
+    { t: 'color', g: 'Color de UI', key: 'col_a', name: 'Alfa', min: 0, max: 1, step: 0.01, fmt: v => v.toFixed(2), dep: 'color_en' },
+
+    { t: 'color', g: 'Color de arma', key: 'esp_cr', name: 'Rojo', min: 0, max: 1, step: 0.01, fmt: v => v.toFixed(2) },
+    { t: 'color', g: 'Color de arma', key: 'esp_cg', name: 'Verde', min: 0, max: 1, step: 0.01, fmt: v => v.toFixed(2) },
+    { t: 'color', g: 'Color de arma', key: 'esp_cb', name: 'Azul', min: 0, max: 1, step: 0.01, fmt: v => v.toFixed(2) },
+    { t: 'color', g: 'Color de arma', key: 'esp_ca', name: 'Alfa', min: 0, max: 1, step: 0.01, fmt: v => v.toFixed(2) }
   ];
 
-  const CHIPS = {
-    g: 'Sniper · Hueso',
-    key: 'bone',
-    opts: [ { v: 0, l: 'Cabeza' }, { v: 1, l: 'Cuello' }, { v: 2, l: 'Cadera' } ]
-  };
+  const CHIPS = [
+    { t: 'aim', g: 'Rage',   key: 'rage_bone', opts: [ {v:0,l:'Cabeza'}, {v:1,l:'Cuello'}, {v:2,l:'Cadera'} ], dep: 'rage' },
+    { t: 'aim', g: 'Rage',   key: 'rage_writes', opts: [ {v:1,l:'1'}, {v:2,l:'2'}, {v:3,l:'3'}, {v:5,l:'5'}, {v:8,l:'8'} ], dep: 'rage' },
+    { t: 'aim', g: 'Rage',   key: 'rage_loop',   opts: [ {v:1,l:'1ms'}, {v:3,l:'3ms'}, {v:5,l:'5ms'}, {v:10,l:'10ms'} ], dep: 'rage' },
+
+    { t: 'aim', g: 'Sniper', key: 'bone',   opts: [ {v:0,l:'Cabeza'}, {v:1,l:'Cuello'}, {v:2,l:'Cadera'} ], dep: 'sniper' },
+    { t: 'aim', g: 'Sniper', key: 'writes', opts: [ {v:1,l:'1'}, {v:2,l:'2'}, {v:3,l:'3'}, {v:5,l:'5'}, {v:8,l:'8'} ], dep: 'sniper' },
+    { t: 'aim', g: 'Sniper', key: 'loop',   opts: [ {v:1,l:'1ms'}, {v:2,l:'2ms'}, {v:5,l:'5ms'}, {v:10,l:'10ms'} ], dep: 'sniper' },
+
+    { t: 'esp', g: 'Estilo de caja',  key: 'esp_style',   opts: [ {v:0,l:'Normal'}, {v:1,l:'Esquinas'}, {v:2,l:'Relleno'} ] },
+    { t: 'esp', g: 'Ancla de línea',  key: 'esp_linepos', opts: [ {v:0,l:'Arriba'}, {v:1,l:'Centro'}, {v:2,l:'Abajo'}, {v:3,l:'Contador'} ] },
+    { t: 'esp', g: 'Posición de vida',key: 'esp_hppos',   opts: [ {v:0,l:'Arriba'}, {v:1,l:'Abajo'}, {v:2,l:'Izq'}, {v:3,l:'Der'} ] },
+    { t: 'esp', g: 'Estilo de vida',  key: 'esp_hpstyle', opts: [ {v:0,l:'Normal'}, {v:1,l:'Segmentos'}, {v:2,l:'Degradado'} ] },
+
+    { t: 'color', g: 'Recolor', key: 'color_tick', opts: [ {v:1,l:'1'}, {v:3,l:'3'}, {v:6,l:'6'}, {v:10,l:'10'} ], dep: 'color_en' }
+  ];
+
+  const PADS = [
+    { t: 'move', g: 'No clip',    prefix: 'nc', dep: 'noclip' },
+    { t: 'move', g: 'No gravity', prefix: 'fy', dep: 'ngfly' }
+  ];
 
   const state = {};
   const boolEls = {};
   const sliderEls = {};
+  const chipEls = {};
   const pending = {};
   let nextId = 1;
-  let busy = false;
   let dirty = {};
+  let flushTimer = null;
 
   function el(tag, cls, text) {
     const n = document.createElement(tag);
@@ -199,22 +309,37 @@
     return n;
   }
 
-  function groupNode(title) {
-    const s = el('section', 'group');
-    s.appendChild(el('div', 'gtitle', title));
-    return s;
+  function buildNav() {
+    const nav = document.getElementById('nav');
+    for (const t of TABS) {
+      const b = el('button', '', t.label);
+      b.dataset.tab = t.id;
+      b.addEventListener('click', () => selectTab(t.id));
+      nav.appendChild(b);
+    }
+  }
+
+  function selectTab(id) {
+    for (const b of document.querySelectorAll('nav button'))
+      b.classList.toggle('on', b.dataset.tab === id);
+    for (const g of document.querySelectorAll('.group'))
+      g.classList.toggle('active', g.dataset.tab === id);
   }
 
   function build() {
     const host = document.getElementById('groups');
     const groups = {};
 
-    function group(title) {
-      if (!groups[title]) {
-        groups[title] = groupNode(title);
-        host.appendChild(groups[title]);
+    function group(tab, title) {
+      const k = tab + '|' + title;
+      if (!groups[k]) {
+        const s = el('section', 'group');
+        s.dataset.tab = tab;
+        s.appendChild(el('div', 'gtitle', title));
+        host.appendChild(s);
+        groups[k] = s;
       }
-      return groups[title];
+      return groups[k];
     }
 
     for (const b of BOOLS) {
@@ -225,7 +350,7 @@
       const sw = el('div', 'switch');
       card.appendChild(label);
       card.appendChild(sw);
-      group(b.g).appendChild(card);
+      group(b.t, b.g).appendChild(card);
       boolEls[b.key] = { card, sw, sub: b.sub || null };
       sw.addEventListener('click', () => toggle(b.key));
     }
@@ -237,12 +362,11 @@
       const val = el('span', 'val', '');
       head.appendChild(val);
       const inp = document.createElement('input');
-      inp.type = 'range';
-      inp.min = f.min; inp.max = f.max; inp.step = f.step;
+      inp.type = 'range'; inp.min = f.min; inp.max = f.max; inp.step = f.step;
       card.appendChild(head);
       card.appendChild(inp);
-      group(f.g).appendChild(card);
-      sliderEls[f.key] = { card, inp, val, fmt: f.fmt, dep: f.dep || null, key: f.key };
+      group(f.t, f.g).appendChild(card);
+      sliderEls[f.key] = { card, inp, val, fmt: f.fmt, dep: f.dep || null };
 
       inp.addEventListener('input', () => {
         state[f.key] = parseFloat(inp.value);
@@ -252,29 +376,89 @@
       });
     }
 
-    const card = el('div', 'slider-card');
-    card.appendChild(el('div', 'slider-head')).appendChild(el('span', 'name', 'Hueso objetivo'));
-    const chips = el('div', 'chips');
-    for (const o of CHIPS.opts) {
-      const c = el('div', 'chip', o.l);
-      c.dataset.v = o.v;
-      c.addEventListener('click', () => {
-        state[CHIPS.key] = o.v;
-        paintChips();
-        queueSet(CHIPS.key, o.v);
-      });
-      chips.appendChild(c);
+    for (const c of CHIPS) {
+      const card = el('div', 'slider-card');
+      const head = el('div', 'slider-head');
+      head.appendChild(el('span', 'name', c.g));
+      card.appendChild(head);
+      const chips = el('div', 'chips');
+      for (const o of c.opts) {
+        const chip = el('div', 'chip', o.l);
+        chip.dataset.v = o.v;
+        chip.addEventListener('click', () => {
+          state[c.key] = o.v;
+          paintChips(c.key);
+          sendSet(c.key, o.v);
+        });
+        chips.appendChild(chip);
+      }
+      card.appendChild(chips);
+      group(c.t, c.g).appendChild(card);
+      chipEls[c.key] = { card, dep: c.dep || null, key: c.key };
     }
-    card.appendChild(chips);
-    group(CHIPS.g).appendChild(card);
-    sliderEls[CHIPS.key] = { card, chips: true, dep: 'sniper', key: CHIPS.key };
+
+    for (const p of PADS) {
+      const card = el('div', 'slider-card');
+      const head = el('div', 'slider-head');
+      head.appendChild(el('span', 'name', 'Cruceta'));
+      card.appendChild(head);
+      const pad = el('div', 'pad');
+      const cells = [
+        ['', 'nc_f', 'W'], ['', 'nc_u', '↑'], ['', 'nc_b', 'S'],
+        ['nc_l', 'A'], ['nc_d', '↓'], ['nc_r', 'D']
+      ];
+      const layout = [ [null,'W','up'], [null,'UP','up'], [null,'S','up'], ['A','left'],[null],[null] ];
+      const order = [
+        { key: 'W', dir: 'f' }, { key: 'UP', dir: 'u' }, { key: 'S', dir: 'b' },
+        { key: 'A', dir: 'l' }, { key: 'DN', dir: 'd' }, { key: 'D', dir: 'r' }
+      ];
+      for (const o of order) {
+        const btn = el('button', '', o.key);
+        const pk = p.prefix + '_' + o.dir;
+        const down = (ev) => { ev.preventDefault(); btn.classList.add('held'); sendPad(pk, 1); };
+        const up = (ev) => { if (ev) ev.preventDefault(); btn.classList.remove('held'); sendPad(pk, 0); };
+        btn.addEventListener('pointerdown', down);
+        btn.addEventListener('pointerup', up);
+        btn.addEventListener('pointercancel', up);
+        btn.addEventListener('pointerleave', up);
+        pad.appendChild(btn);
+      }
+      card.appendChild(pad);
+      group(p.t, p.g).appendChild(card);
+    }
+
+    const sys = group('sys', 'Información');
+    const info = el('div', 'slider-card');
+    info.id = 'info';
+    sys.appendChild(info);
+
+    const sys2 = group('sys', 'Acciones');
+    const bReload = el('button', 'btn go', 'Recargar HTML');
+    bReload.addEventListener('click', () => send('reload', {}));
+    sys2.appendChild(bReload);
+
+    const bRestore = el('button', 'btn', 'Restaurar colores originales');
+    bRestore.addEventListener('click', () => send('restore', {}));
+    sys2.appendChild(bRestore);
+
+    const bDefaults = el('button', 'btn danger', 'Reset a valores por defecto');
+    bDefaults.addEventListener('click', async () => {
+      if (!confirm('¿Resetear todo?')) return;
+      await send('defaults', {});
+      refresh();
+    });
+    sys2.appendChild(bDefaults);
+
+    const bClose = el('button', 'btn danger', 'Cerrar overlay');
+    bClose.addEventListener('click', () => send('close', {}));
+    sys2.appendChild(bClose);
   }
 
-  function paintChips() {
-    const c = sliderEls[CHIPS.key];
-    if (!c || !c.chips) return;
+  function paintChips(key) {
+    const c = chipEls[key];
+    if (!c) return;
     for (const chip of c.card.querySelectorAll('.chip'))
-      chip.classList.toggle('on', parseInt(chip.dataset.v) === state[CHIPS.key]);
+      chip.classList.toggle('on', parseInt(chip.dataset.v) === state[key]);
   }
 
   function paint() {
@@ -287,12 +471,16 @@
     for (const key in sliderEls) {
       const s = sliderEls[key];
       if (s.dep) s.card.classList.toggle('dim', !state[s.dep]);
-      if (s.inp && document.activeElement !== s.inp) {
+      if (document.activeElement !== s.inp) {
         s.inp.value = state[key];
         s.val.textContent = s.fmt(parseFloat(s.inp.value));
       }
     }
-    paintChips();
+    for (const key in chipEls) {
+      const c = chipEls[key];
+      if (c.dep) c.card.classList.toggle('dim', !state[c.dep]);
+      paintChips(key);
+    }
   }
 
   function sync(parsed) {
@@ -302,6 +490,7 @@
       state[key] = parsed[key];
     }
     paint();
+
     const dot = document.getElementById('dot');
     const st = document.getElementById('status');
     dot.classList.remove('off');
@@ -312,6 +501,30 @@
       st.textContent = 'conectado';
       st.classList.remove('match');
     }
+
+    const info = document.getElementById('info');
+    if (info) {
+      info.innerHTML = '';
+      const rows = [
+        ['PID', parsed.pid],
+        ['libbase', parsed.libbase],
+        ['entidades', parsed.entities],
+        ['candidatos', parsed.dbg_candidates],
+        ['sin hueso', parsed.dbg_nobone],
+        ['pos inválida', parsed.dbg_badpos],
+        ['muy lejos', parsed.dbg_toofar],
+        ['altura fijada', parsed.dbg_heightfix],
+        ['equipo', parsed.dbg_team],
+        ['empujados', parsed.dbg_pushed],
+        ['dibujados', parsed.dbg_drawn]
+      ];
+      for (const [k, v] of rows) {
+        const r = el('div', 'kv');
+        r.appendChild(el('span', '', k));
+        r.appendChild(el('span', '', v != null ? String(v) : '-'));
+        info.appendChild(r);
+      }
+    }
   }
 
   function send(cmd, args) {
@@ -321,9 +534,7 @@
       try {
         if (window.webkit && webkit.messageHandlers && webkit.messageHandlers.mem) {
           webkit.messageHandlers.mem.postMessage(JSON.stringify({ id, cmd, a: args || {} }));
-        } else {
-          reject(new Error('sin puente'));
-        }
+        } else reject(new Error('sin puente'));
       } catch (e) { reject(e); }
     });
   }
@@ -335,57 +546,61 @@
     cb(res);
   };
 
-  async function queueSet(key, val) {
+  async function sendSet(key, val) {
     try {
       const res = await send('set', { key, val });
-      const parsed = typeof res === 'string' ? JSON.parse(res) : res;
-      sync(parsed);
+      sync(typeof res === 'string' ? JSON.parse(res) : res);
     } catch (e) {
       document.getElementById('status').textContent = 'sin conexión';
       document.getElementById('dot').classList.add('off');
     }
   }
 
-  let flushTimer = null;
+  function sendPad(key, st) {
+    send('pad', { key, state: st }).catch(() => {});
+  }
+
   function scheduleFlush() {
     if (flushTimer) clearTimeout(flushTimer);
     flushTimer = setTimeout(async () => {
       const batch = dirty;
       dirty = {};
-      for (const key in batch) await queueSet(key, state[key]);
-    }, 120);
+      for (const key in batch) await sendSet(key, state[key]);
+    }, 110);
   }
 
   async function toggle(key) {
-    if (busy) return;
-    busy = true;
-    document.getElementById('status').textContent = 'enviando...';
     try {
       const res = await send(key, { state: !state[key] });
       const parsed = typeof res === 'string' ? JSON.parse(res) : res;
       if (parsed && parsed.ok) sync(parsed);
-      else document.getElementById('status').textContent = 'error';
     } catch (e) {
       document.getElementById('status').textContent = 'sin conexión';
       document.getElementById('dot').classList.add('off');
-    } finally { busy = false; }
+    }
   }
 
   async function refresh() {
     try {
       const res = await send('get_state', {});
-      const parsed = typeof res === 'string' ? JSON.parse(res) : res;
-      sync(parsed);
+      sync(typeof res === 'string' ? JSON.parse(res) : res);
     } catch (e) {
       document.getElementById('status').textContent = 'esperando overlay...';
       document.getElementById('dot').classList.add('off');
     }
   }
 
+  buildNav();
   build();
+  selectTab('aim');
   paint();
   window.addEventListener('load', refresh);
-  setInterval(refresh, 2500);
+  setInterval(refresh, 2000);
+  window.addEventListener('pointerup', () => {
+    for (const b of document.querySelectorAll('.pad button.held')) {
+      b.classList.remove('held');
+    }
+  });
 </script>
 </body>
 </html>
