@@ -7,93 +7,94 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background: #0a0c10;
-    color: #e8e9f0;
+    background: #0a0c10; color: #e8e9f0;
     font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
-    min-height: 100vh;
-    padding: 24px 16px 40px;
-    -webkit-user-select: none;
-    user-select: none;
+    min-height: 100vh; padding: 24px 16px 48px;
+    -webkit-user-select: none; user-select: none;
   }
   header {
-    max-width: 480px;
-    margin: 0 auto 20px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    max-width: 480px; margin: 0 auto 20px;
+    display: flex; align-items: center; gap: 12px;
   }
   header .dot {
     width: 10px; height: 10px; border-radius: 50%;
-    background: #40e07a;
-    box-shadow: 0 0 12px #40e07a;
+    background: #40e07a; box-shadow: 0 0 12px #40e07a;
     transition: background .2s, box-shadow .2s;
   }
   header .dot.off { background: #6b7185; box-shadow: none; }
-  header h1 { font-size: 18px; font-weight: 600; letter-spacing: .2px; }
-  header .sub {
-    color: #6b7185; font-size: 12px; margin-left: auto;
-    text-align: right; line-height: 1.35;
-  }
+  header h1 { font-size: 18px; font-weight: 600; }
+  header .sub { color: #6b7185; font-size: 12px; margin-left: auto; text-align: right; }
   header .sub.match { color: #40e07a; }
 
-  .group {
-    max-width: 480px;
-    margin: 0 auto 22px;
-  }
+  .group { max-width: 480px; margin: 0 auto 22px; }
   .group > .gtitle {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1.1px;
-    color: #6a5cff;
-    font-weight: 700;
-    margin: 0 4px 8px;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1.1px;
+    color: #6a5cff; font-weight: 700; margin: 0 4px 8px;
   }
 
   .card {
-    background: #121520;
-    border: 1px solid #1f2433;
-    border-radius: 14px;
-    padding: 14px 18px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    transition: border-color .2s, opacity .2s;
+    background: #121520; border: 1px solid #1f2433; border-radius: 14px;
+    padding: 14px 18px; display: flex; align-items: center;
+    justify-content: space-between; transition: border-color .2s, opacity .2s;
     margin-bottom: 8px;
   }
   .card.on { border-color: #6a5cff; box-shadow: 0 0 0 1px #6a5cff33; }
   .card.dim { opacity: .42; }
-
   .card .label { display: flex; flex-direction: column; padding-right: 14px; }
   .card .label .name { font-size: 15px; font-weight: 600; }
   .card .label .desc { font-size: 12px; color: #7a8096; margin-top: 2px; }
 
   .switch {
-    position: relative;
-    width: 54px; height: 30px;
-    border-radius: 15px;
-    background: #2a2f42;
-    cursor: pointer;
-    transition: background .2s;
-    flex-shrink: 0;
+    position: relative; width: 54px; height: 30px; border-radius: 15px;
+    background: #2a2f42; cursor: pointer; transition: background .2s; flex-shrink: 0;
   }
   .switch::after {
-    content: "";
-    position: absolute;
-    top: 3px; left: 3px;
-    width: 24px; height: 24px;
-    border-radius: 50%;
-    background: #e8e9f0;
-    transition: transform .2s;
+    content: ""; position: absolute; top: 3px; left: 3px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #e8e9f0; transition: transform .2s;
   }
   .switch.on { background: #6a5cff; }
   .switch.on::after { transform: translateX(24px); }
 
+  .slider-card {
+    background: #121520; border: 1px solid #1f2433; border-radius: 14px;
+    padding: 13px 18px 15px; margin-bottom: 8px;
+    transition: opacity .2s;
+  }
+  .slider-card.dim { opacity: .42; }
+  .slider-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 9px; }
+  .slider-head .name { font-size: 14px; font-weight: 600; }
+  .slider-head .val {
+    font-size: 13px; font-variant-numeric: tabular-nums;
+    color: #6a5cff; font-weight: 700;
+  }
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 4px; border-radius: 2px;
+    background: #2a2f42; outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #6a5cff; border: 3px solid #121520;
+    box-shadow: 0 0 0 1px #6a5cff66; cursor: pointer;
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #6a5cff; border: 3px solid #121520; cursor: pointer;
+  }
+
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    background: #1a1e2c; border: 1px solid #232838; color: #8b91a6; cursor: pointer;
+    transition: all .15s;
+  }
+  .chip.on { background: #6a5cff; border-color: #6a5cff; color: #fff; }
+
   footer {
-    max-width: 480px;
-    margin: 28px auto 0;
-    text-align: center;
-    font-size: 11px;
-    color: #4c5166;
+    max-width: 480px; margin: 28px auto 0;
+    text-align: center; font-size: 11px; color: #4c5166;
   }
 </style>
 </head>
@@ -110,47 +111,86 @@
 <footer>pnelOS · panel local</footer>
 
 <script>
-  const GROUPS = [
-    {
-      title: 'ESP · Jugadores',
-      items: [
-        { key: 'esp_box',         name: 'ESP Caja',            desc: 'Caja 2D alrededor del enemigo' },
-        { key: 'esp_line',        name: 'ESP Línea',           desc: 'Línea desde tu jugador al enemigo' },
-        { key: 'esp_health',      name: 'Barra de vida',       desc: 'Barra de HP sobre el enemigo' },
-        { key: 'esp_health_text', name: 'Texto de vida',       desc: 'Número de HP junto al nombre' },
-        { key: 'esp_weapon',      name: 'Arma',                desc: 'Nombre del arma que lleva en mano' },
-        { key: 'esp_name',        name: 'Nombre real',         desc: 'Nombre del jugador' },
-        { key: 'esp_knocked',     name: 'Marcar derribados',   desc: 'Etiqueta DOWN bajo la caja' },
-        { key: 'esp_bots',        name: 'Mostrar bots',        desc: 'Incluir bots en el ESP' },
-        { key: 'esp_hide_team',   name: 'Ocultar compañeros',  desc: 'Filtrar tu propio equipo' },
-        { key: 'esp_visible',     name: 'Solo visibles',       desc: 'Solo enemigos con línea de visión' }
-      ]
-    },
-    {
-      title: 'ESP · Filtros',
-      items: [
-        { key: 'esp_dist', name: 'Filtro de distancia',     desc: 'Ocultar más allá del límite' },
-        { key: 'esp_fade', name: 'Desvanecer por distancia', desc: 'Menos opacidad de lejos' },
-        { key: 'esp_norm', name: 'Normalizar altura',        desc: 'Corrige huesos root inválidos' }
-      ]
-    },
-    {
-      title: 'Sniper Scope',
-      depends: 'sniper',
-      items: [
-        { key: 'sniper',        name: 'Activar',              desc: 'Auto-aim al apuntar con sniper' },
-        { key: 'sniper_always', name: 'Siempre apuntar',      desc: 'No esperar al disparo',            sub: true },
-        { key: 'sniper_wall',   name: 'Atravesar paredes',    desc: 'Ignorar línea de visión',          sub: true },
-        { key: 'sniper_force',  name: 'Forzar (sin sniper)',  desc: 'Activar con cualquier arma',       sub: true }
-      ]
-    }
+  const BOOLS = [
+    { g: 'ESP · Jugadores', key: 'esp_box',         name: 'ESP Caja',           desc: 'Caja 2D alrededor del enemigo' },
+    { g: 'ESP · Jugadores', key: 'esp_line',        name: 'ESP Línea',          desc: 'Línea desde tu jugador al enemigo' },
+    { g: 'ESP · Jugadores', key: 'esp_health',      name: 'Barra de vida',      desc: 'Barra de HP sobre el enemigo' },
+    { g: 'ESP · Jugadores', key: 'esp_health_text', name: 'Texto de vida',      desc: 'Número de HP junto al nombre' },
+    { g: 'ESP · Jugadores', key: 'esp_weapon',      name: 'Arma',               desc: 'Nombre del arma que lleva en mano' },
+    { g: 'ESP · Jugadores', key: 'esp_name',        name: 'Nombre real',        desc: 'Nombre del jugador' },
+    { g: 'ESP · Jugadores', key: 'esp_knocked',     name: 'Marcar derribados',  desc: 'Etiqueta DOWN bajo la caja' },
+    { g: 'ESP · Jugadores', key: 'esp_bots',        name: 'Mostrar bots',       desc: 'Incluir bots en el ESP' },
+    { g: 'ESP · Jugadores', key: 'esp_hide_team',   name: 'Ocultar compañeros', desc: 'Filtrar tu propio equipo' },
+    { g: 'ESP · Jugadores', key: 'esp_visible',     name: 'Solo visibles',      desc: 'Solo enemigos con línea de visión' },
+
+    { g: 'ESP · Filtros', key: 'esp_dist',  name: 'Filtro de distancia',     desc: 'Ocultar más allá del límite' },
+    { g: 'ESP · Filtros', key: 'esp_fade',  name: 'Desvanecer por distancia', desc: 'Menos opacidad de lejos' },
+    { g: 'ESP · Filtros', key: 'esp_norm',  name: 'Normalizar altura',        desc: 'Corrige huesos root inválidos' },
+
+    { g: 'ESP · Counter', key: 'esp_counter', name: 'Contador',      desc: 'Círculo con el total dibujado' },
+    { g: 'ESP · Counter', key: 'esp_link',    name: 'Anclar líneas', desc: 'Líneas salen del contador' },
+
+    { g: 'ESP · Arma', key: 'esp_wsniper', name: 'Solo snipers', desc: 'Mostrar únicamente armas de francotirador' },
+
+    { g: 'Sniper Scope', key: 'sniper',        name: 'Activar',             desc: 'Auto-aim al apuntar con sniper' },
+    { g: 'Sniper Scope', key: 'sniper_always', name: 'Siempre apuntar',     desc: 'No esperar al disparo', sub: 'sniper' },
+    { g: 'Sniper Scope', key: 'sniper_wall',   name: 'Atravesar paredes',   desc: 'Ignorar línea de visión', sub: 'sniper' },
+    { g: 'Sniper Scope', key: 'sniper_force',  name: 'Forzar sin sniper',   desc: 'Activar con cualquier arma', sub: 'sniper' },
+    { g: 'Sniper Scope', key: 'sniper_learn',  name: 'Modo aprendizaje',    desc: 'Loggear IDs de arma por logcat', sub: 'sniper' }
   ];
 
+  const FLOATS = [
+    { g: 'ESP · Caja', key: 'esp_boxw',    name: 'Ancho de caja',   min: 0.30, max: 1.00, step: 0.01, fmt: v => v.toFixed(2) },
+    { g: 'ESP · Caja', key: 'esp_boxthk',  name: 'Grosor de caja',  min: 0.5,  max: 5.0,  step: 0.1,  fmt: v => v.toFixed(1) },
+    { g: 'ESP · Caja', key: 'esp_linethk', name: 'Grosor de línea', min: 0.5,  max: 5.0,  step: 0.1,  fmt: v => v.toFixed(1) },
+
+    { g: 'ESP · Vida', key: 'esp_hpmax',   name: 'HP máximo',   min: 50, max: 500, step: 5,   fmt: v => v.toFixed(0) },
+    { g: 'ESP · Vida', key: 'esp_hpwidth', name: 'Ancho de barra', min: 0.5, max: 2, step: 0.1, fmt: v => v.toFixed(1) },
+
+    { g: 'ESP · Geometría', key: 'esp_textscale', name: 'Escala de texto', min: 0.5, max: 2.5, step: 0.1, fmt: v => v.toFixed(1) },
+    { g: 'ESP · Geometría', key: 'esp_bodyh',     name: 'Altura de cuerpo', min: 0.8, max: 2.6, step: 0.05, fmt: v => v.toFixed(2) + ' m' },
+    { g: 'ESP · Geometría', key: 'esp_margin',    name: 'Margen de pantalla', min: 50, max: 1500, step: 10, fmt: v => v.toFixed(0) + ' px' },
+    { g: 'ESP · Geometría', key: 'esp_offx',      name: 'Offset X', min: -300, max: 300, step: 1, fmt: v => v.toFixed(0) + ' px' },
+    { g: 'ESP · Geometría', key: 'esp_offy',      name: 'Offset Y', min: -300, max: 300, step: 1, fmt: v => v.toFixed(0) + ' px' },
+    { g: 'ESP · Geometría', key: 'esp_worldy',    name: 'Offset mundo Y', min: -2, max: 2, step: 0.05, fmt: v => v.toFixed(2) + ' m' },
+    { g: 'ESP · Geometría', key: 'esp_maxdist',   name: 'Distancia máxima', min: 20, max: 5000, step: 20, fmt: v => v.toFixed(0) + ' m' },
+
+    { g: 'ESP · Arma', key: 'esp_wscale', name: 'Tamaño de texto', min: 0.5, max: 3, step: 0.1, fmt: v => v.toFixed(1) },
+    { g: 'ESP · Arma', key: 'esp_woffy',  name: 'Offset Y', min: 0, max: 120, step: 1, fmt: v => v.toFixed(0) + ' px' },
+    { g: 'ESP · Arma', key: 'esp_cr', name: 'Rojo',  min: 0, max: 1, step: 0.05, fmt: v => v.toFixed(2) },
+    { g: 'ESP · Arma', key: 'esp_cg', name: 'Verde', min: 0, max: 1, step: 0.05, fmt: v => v.toFixed(2) },
+    { g: 'ESP · Arma', key: 'esp_cb', name: 'Azul',  min: 0, max: 1, step: 0.05, fmt: v => v.toFixed(2) },
+
+    { g: 'ESP · Counter', key: 'esp_counter_x', name: 'Posición X', min: -1, max: 4000, step: 5, fmt: v => v < 0 ? 'centro' : v.toFixed(0) },
+    { g: 'ESP · Counter', key: 'esp_counter_y', name: 'Posición Y', min: 0, max: 4000, step: 5, fmt: v => v.toFixed(0) },
+    { g: 'ESP · Counter', key: 'esp_counter_r', name: 'Radio', min: 15, max: 80, step: 1, fmt: v => v.toFixed(0) },
+
+    { g: 'Sniper · Apuntado', key: 'fov',     name: 'FOV', min: 20, max: 800, step: 10, fmt: v => v.toFixed(0) + ' px', dep: 'sniper' },
+    { g: 'Sniper · Apuntado', key: 'maxdist', name: 'Distancia máxima', min: 20, max: 800, step: 10, fmt: v => v.toFixed(0) + ' m', dep: 'sniper' },
+    { g: 'Sniper · Apuntado', key: 'speed',   name: 'Suavizado', min: 0, max: 20, step: 0.5, fmt: v => v <= 1 ? 'instantáneo' : v.toFixed(1), dep: 'sniper' },
+    { g: 'Sniper · Apuntado', key: 'pred',    name: 'Predicción', min: 0, max: 3, step: 0.05, fmt: v => v.toFixed(2), dep: 'sniper' },
+
+    { g: 'Sniper · Offsets', key: 'offx', name: 'Offset X', min: -2, max: 2, step: 0.05, fmt: v => v.toFixed(2), dep: 'sniper' },
+    { g: 'Sniper · Offsets', key: 'offy', name: 'Offset Y', min: -2, max: 2, step: 0.05, fmt: v => v.toFixed(2), dep: 'sniper' },
+    { g: 'Sniper · Offsets', key: 'offz', name: 'Offset Z', min: -2, max: 2, step: 0.05, fmt: v => v.toFixed(2), dep: 'sniper' },
+
+    { g: 'Sniper · Escritura', key: 'writes', name: 'Escrituras por tick', min: 1, max: 8, step: 1, fmt: v => v.toFixed(0), dep: 'sniper' },
+    { g: 'Sniper · Escritura', key: 'loop',   name: 'Intervalo de bucle', min: 1, max: 10, step: 1, fmt: v => v.toFixed(0) + ' ms', dep: 'sniper' }
+  ];
+
+  const CHIPS = {
+    g: 'Sniper · Hueso',
+    key: 'bone',
+    opts: [ { v: 0, l: 'Cabeza' }, { v: 1, l: 'Cuello' }, { v: 2, l: 'Cadera' } ]
+  };
+
   const state = {};
-  const cards = {};
+  const boolEls = {};
+  const sliderEls = {};
   const pending = {};
   let nextId = 1;
   let busy = false;
+  let dirty = {};
 
   function el(tag, cls, text) {
     const n = document.createElement(tag);
@@ -159,43 +199,107 @@
     return n;
   }
 
+  function groupNode(title) {
+    const s = el('section', 'group');
+    s.appendChild(el('div', 'gtitle', title));
+    return s;
+  }
+
   function build() {
     const host = document.getElementById('groups');
-    for (const g of GROUPS) {
-      const wrap = el('section', 'group');
-      wrap.appendChild(el('div', 'gtitle', g.title));
-      for (const item of g.items) {
-        const card = el('div', 'card');
-        const label = el('div', 'label');
-        label.appendChild(el('span', 'name', item.name));
-        label.appendChild(el('span', 'desc', item.desc));
-        const sw = el('div', 'switch');
-        card.appendChild(label);
-        card.appendChild(sw);
-        wrap.appendChild(card);
+    const groups = {};
 
-        cards[item.key] = { card, sw, sub: !!item.sub, dep: g.depends || null };
-
-        sw.addEventListener('click', () => toggle(item.key));
+    function group(title) {
+      if (!groups[title]) {
+        groups[title] = groupNode(title);
+        host.appendChild(groups[title]);
       }
-      host.appendChild(wrap);
+      return groups[title];
     }
+
+    for (const b of BOOLS) {
+      const card = el('div', 'card');
+      const label = el('div', 'label');
+      label.appendChild(el('span', 'name', b.name));
+      label.appendChild(el('span', 'desc', b.desc));
+      const sw = el('div', 'switch');
+      card.appendChild(label);
+      card.appendChild(sw);
+      group(b.g).appendChild(card);
+      boolEls[b.key] = { card, sw, sub: b.sub || null };
+      sw.addEventListener('click', () => toggle(b.key));
+    }
+
+    for (const f of FLOATS) {
+      const card = el('div', 'slider-card');
+      const head = el('div', 'slider-head');
+      head.appendChild(el('span', 'name', f.name));
+      const val = el('span', 'val', '');
+      head.appendChild(val);
+      const inp = document.createElement('input');
+      inp.type = 'range';
+      inp.min = f.min; inp.max = f.max; inp.step = f.step;
+      card.appendChild(head);
+      card.appendChild(inp);
+      group(f.g).appendChild(card);
+      sliderEls[f.key] = { card, inp, val, fmt: f.fmt, dep: f.dep || null, key: f.key };
+
+      inp.addEventListener('input', () => {
+        state[f.key] = parseFloat(inp.value);
+        val.textContent = f.fmt(state[f.key]);
+        dirty[f.key] = true;
+        scheduleFlush();
+      });
+    }
+
+    const card = el('div', 'slider-card');
+    card.appendChild(el('div', 'slider-head')).appendChild(el('span', 'name', 'Hueso objetivo'));
+    const chips = el('div', 'chips');
+    for (const o of CHIPS.opts) {
+      const c = el('div', 'chip', o.l);
+      c.dataset.v = o.v;
+      c.addEventListener('click', () => {
+        state[CHIPS.key] = o.v;
+        paintChips();
+        queueSet(CHIPS.key, o.v);
+      });
+      chips.appendChild(c);
+    }
+    card.appendChild(chips);
+    group(CHIPS.g).appendChild(card);
+    sliderEls[CHIPS.key] = { card, chips: true, dep: 'sniper', key: CHIPS.key };
+  }
+
+  function paintChips() {
+    const c = sliderEls[CHIPS.key];
+    if (!c || !c.chips) return;
+    for (const chip of c.card.querySelectorAll('.chip'))
+      chip.classList.toggle('on', parseInt(chip.dataset.v) === state[CHIPS.key]);
   }
 
   function paint() {
-    for (const key in cards) {
-      const c = cards[key];
-      const on = !!state[key];
-      c.card.classList.toggle('on', on);
-      c.sw.classList.toggle('on', on);
-      if (c.sub && c.dep) c.card.classList.toggle('dim', !state[c.dep]);
+    for (const key in boolEls) {
+      const b = boolEls[key];
+      b.card.classList.toggle('on', !!state[key]);
+      b.sw.classList.toggle('on', !!state[key]);
+      if (b.sub) b.card.classList.toggle('dim', !state[b.sub]);
     }
+    for (const key in sliderEls) {
+      const s = sliderEls[key];
+      if (s.dep) s.card.classList.toggle('dim', !state[s.dep]);
+      if (s.inp && document.activeElement !== s.inp) {
+        s.inp.value = state[key];
+        s.val.textContent = s.fmt(parseFloat(s.inp.value));
+      }
+    }
+    paintChips();
   }
 
   function sync(parsed) {
     if (!parsed || !parsed.ok) return;
-    for (const key in cards) {
-      if (typeof parsed[key] !== 'undefined') state[key] = !!parsed[key];
+    for (const key in parsed) {
+      if (key === 'ok' || key === 'in_match') continue;
+      state[key] = parsed[key];
     }
     paint();
     const dot = document.getElementById('dot');
@@ -214,16 +318,13 @@
     return new Promise((resolve, reject) => {
       const id = nextId++;
       pending[id] = resolve;
-      const payload = { id, cmd, a: args || {} };
       try {
         if (window.webkit && webkit.messageHandlers && webkit.messageHandlers.mem) {
-          webkit.messageHandlers.mem.postMessage(JSON.stringify(payload));
+          webkit.messageHandlers.mem.postMessage(JSON.stringify({ id, cmd, a: args || {} }));
         } else {
           reject(new Error('sin puente'));
         }
-      } catch (e) {
-        reject(e);
-      }
+      } catch (e) { reject(e); }
     });
   }
 
@@ -234,25 +335,40 @@
     cb(res);
   };
 
-  async function toggle(key) {
-    if (busy) return;
-    busy = true;
-    const next = !state[key];
-    document.getElementById('status').textContent = 'enviando...';
+  async function queueSet(key, val) {
     try {
-      const res = await send(key, { state: next });
+      const res = await send('set', { key, val });
       const parsed = typeof res === 'string' ? JSON.parse(res) : res;
-      if (parsed && parsed.ok) {
-        sync(parsed);
-      } else {
-        document.getElementById('status').textContent = 'error';
-      }
+      sync(parsed);
     } catch (e) {
       document.getElementById('status').textContent = 'sin conexión';
       document.getElementById('dot').classList.add('off');
-    } finally {
-      busy = false;
     }
+  }
+
+  let flushTimer = null;
+  function scheduleFlush() {
+    if (flushTimer) clearTimeout(flushTimer);
+    flushTimer = setTimeout(async () => {
+      const batch = dirty;
+      dirty = {};
+      for (const key in batch) await queueSet(key, state[key]);
+    }, 120);
+  }
+
+  async function toggle(key) {
+    if (busy) return;
+    busy = true;
+    document.getElementById('status').textContent = 'enviando...';
+    try {
+      const res = await send(key, { state: !state[key] });
+      const parsed = typeof res === 'string' ? JSON.parse(res) : res;
+      if (parsed && parsed.ok) sync(parsed);
+      else document.getElementById('status').textContent = 'error';
+    } catch (e) {
+      document.getElementById('status').textContent = 'sin conexión';
+      document.getElementById('dot').classList.add('off');
+    } finally { busy = false; }
   }
 
   async function refresh() {
@@ -269,7 +385,7 @@
   build();
   paint();
   window.addEventListener('load', refresh);
-  setInterval(refresh, 2000);
+  setInterval(refresh, 2500);
 </script>
 </body>
 </html>
